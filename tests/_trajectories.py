@@ -1,5 +1,8 @@
-import os, sys
+import os, sys, importlib.util
 root, out = sys.argv[1], sys.argv[2]
+sim_root = sys.argv[3] if len(sys.argv) > 3 else root         # the simulator both controllers run on
+spec = importlib.util.spec_from_file_location("torque_sim", os.path.join(sim_root, "common", "torque_sim.py"))
+sys.modules["torque_sim"] = importlib.util.module_from_spec(spec); spec.loader.exec_module(sys.modules["torque_sim"])
 sys.path.insert(0, os.path.join(root, "common")); sys.path.insert(0, os.path.join(root, "controller"))
 os.chdir(os.path.join(root, "controller"))
 import numpy as np

@@ -1,0 +1,380 @@
+[
+ {
+  "scenario": "diagonal",
+  "title": "Diagonal walk (vy 0.2) past a cylinder",
+  "variant": "none",
+  "upright": true,
+  "min_clearance": -0.04470823414507924,
+  "contact_ticks": 417,
+  "max_tilt": 2.480861814291117,
+  "end_xy": [
+   1.4876027349398806,
+   0.4209870582024863
+  ],
+  "max_abs_y": 0.4313256902696211,
+  "ticks": 1600,
+  "wall_s": 6.970838785171509,
+  "max_multiplier": 0.0,
+  "max_rows": 0
+ },
+ {
+  "scenario": "diagonal",
+  "title": "Diagonal walk (vy 0.2) past a cylinder",
+  "variant": "rows",
+  "upright": true,
+  "min_clearance": 0.029930223448390192,
+  "contact_ticks": 0,
+  "max_tilt": 2.1677379696149717,
+  "end_xy": [
+   2.447122514308927,
+   0.6560168706919862
+  ],
+  "max_abs_y": 0.6566759534715373,
+  "ticks": 1600,
+  "wall_s": 7.126260280609131,
+  "max_multiplier": 39092.05557652481,
+  "max_rows": 21
+ },
+ {
+  "scenario": "diagonal",
+  "title": "Diagonal walk (vy 0.2) past a cylinder",
+  "variant": "rows+steer",
+  "upright": true,
+  "min_clearance": 0.05016372545839126,
+  "contact_ticks": 0,
+  "max_tilt": 2.507726700428334,
+  "end_xy": [
+   1.9390477588613035,
+   1.3535258749776364
+  ],
+  "max_abs_y": 1.3540855255435522,
+  "ticks": 1600,
+  "wall_s": 7.410198926925659,
+  "max_multiplier": 3017.2979014066673,
+  "max_rows": 21
+ },
+ {
+  "scenario": "fast",
+  "title": "Cylinder head-on, 0.4 m/s, gait_T 0.30",
+  "variant": "none",
+  "upright": false,
+  "min_clearance": -0.08244517142711241,
+  "contact_ticks": 444,
+  "max_tilt": 82.50306045719488,
+  "end_xy": [
+   0.8657181937368472,
+   -0.2788436720131519
+  ],
+  "max_abs_y": 0.2807916012018842,
+  "ticks": 1600,
+  "wall_s": 6.24926233291626,
+  "max_multiplier": 0.0,
+  "max_rows": 0
+ },
+ {
+  "scenario": "fast",
+  "title": "Cylinder head-on, 0.4 m/s, gait_T 0.30",
+  "variant": "rows",
+  "upright": false,
+  "min_clearance": 0.03616481405520866,
+  "contact_ticks": 0,
+  "max_tilt": 117.95884016889573,
+  "end_xy": [
+   0.5475227184874881,
+   0.34741609995440026
+  ],
+  "max_abs_y": 0.34741609995440026,
+  "ticks": 605,
+  "wall_s": 2.284672260284424,
+  "max_multiplier": 16168.301562157018,
+  "max_rows": 14
+ },
+ {
+  "scenario": "fast",
+  "title": "Cylinder head-on, 0.4 m/s, gait_T 0.30",
+  "variant": "rows+steer",
+  "upright": true,
+  "min_clearance": 0.06431988690980206,
+  "contact_ticks": 0,
+  "max_tilt": 2.247960213367991,
+  "end_xy": [
+   3.1948394637225044,
+   0.41731201910525334
+  ],
+  "max_abs_y": 0.4702109532916875,
+  "ticks": 1600,
+  "wall_s": 6.870386123657227,
+  "max_multiplier": 1631.7821674275096,
+  "max_rows": 21
+ },
+ {
+  "scenario": "gap",
+  "title": "50 cm gap",
+  "variant": "none",
+  "upright": true,
+  "min_clearance": 0.042703332196859234,
+  "contact_ticks": 0,
+  "max_tilt": 1.4316219523574099,
+  "end_xy": [
+   2.636824184907363,
+   -0.010087665977357827
+  ],
+  "max_abs_y": 0.05645568160765471,
+  "ticks": 1800,
+  "wall_s": 6.589956045150757,
+  "max_multiplier": 0.0,
+  "max_rows": 0
+ },
+ {
+  "scenario": "gap",
+  "title": "50 cm gap",
+  "variant": "rows",
+  "upright": true,
+  "min_clearance": 0.04490298660913372,
+  "contact_ticks": 0,
+  "max_tilt": 1.6688303667644846,
+  "end_xy": [
+   2.6525556944699558,
+   -0.005223080099592421
+  ],
+  "max_abs_y": 0.05645568160765471,
+  "ticks": 1800,
+  "wall_s": 10.105371475219727,
+  "max_multiplier": 3720.3954309656297,
+  "max_rows": 42
+ },
+ {
+  "scenario": "gap",
+  "title": "50 cm gap",
+  "variant": "rows+steer",
+  "upright": true,
+  "min_clearance": 0.0727424533298544,
+  "contact_ticks": 0,
+  "max_tilt": 1.5778296684431876,
+  "end_xy": [
+   2.6244453267881713,
+   0.007749901043074572
+  ],
+  "max_abs_y": 0.050934910476052975,
+  "ticks": 1800,
+  "wall_s": 8.749491453170776,
+  "max_multiplier": 1507.9318893201212,
+  "max_rows": 42
+ },
+ {
+  "scenario": "headon",
+  "title": "Cylinder head-on, 0.3 m/s",
+  "variant": "none",
+  "upright": true,
+  "min_clearance": -0.08299475520393348,
+  "contact_ticks": 1120,
+  "max_tilt": 1.4281020272002758,
+  "end_xy": [
+   0.7728180425776157,
+   -0.03087762404146893
+  ],
+  "max_abs_y": 0.05645568160765471,
+  "ticks": 1800,
+  "wall_s": 13.52704405784607,
+  "max_multiplier": 0.0,
+  "max_rows": 0
+ },
+ {
+  "scenario": "headon",
+  "title": "Cylinder head-on, 0.3 m/s",
+  "variant": "rows",
+  "upright": true,
+  "min_clearance": 0.03061941561370296,
+  "contact_ticks": 0,
+  "max_tilt": 1.8454077398619317,
+  "end_xy": [
+   1.9777432895861478,
+   -0.3675124960102441
+  ],
+  "max_abs_y": 0.40078227243006065,
+  "ticks": 1800,
+  "wall_s": 9.289996147155762,
+  "max_multiplier": 33136.05943753054,
+  "max_rows": 21
+ },
+ {
+  "scenario": "headon",
+  "title": "Cylinder head-on, 0.3 m/s",
+  "variant": "rows+steer",
+  "upright": true,
+  "min_clearance": 0.05827837556131643,
+  "contact_ticks": 0,
+  "max_tilt": 1.9044537410321423,
+  "end_xy": [
+   2.514839462827618,
+   0.3949473646833005
+  ],
+  "max_abs_y": 0.40776632582674566,
+  "ticks": 1800,
+  "wall_s": 7.644470453262329,
+  "max_multiplier": 1431.5469325744612,
+  "max_rows": 21
+ },
+ {
+  "scenario": "sphere",
+  "title": "Sphere at trunk height",
+  "variant": "none",
+  "upright": true,
+  "min_clearance": -0.07790638316021173,
+  "contact_ticks": 1169,
+  "max_tilt": 1.5720887527725533,
+  "end_xy": [
+   0.7442563817897317,
+   -0.02452961540774316
+  ],
+  "max_abs_y": 0.05645568160765471,
+  "ticks": 1800,
+  "wall_s": 6.9935455322265625,
+  "max_multiplier": 0.0,
+  "max_rows": 0
+ },
+ {
+  "scenario": "sphere",
+  "title": "Sphere at trunk height",
+  "variant": "rows",
+  "upright": true,
+  "min_clearance": 0.03291165319209757,
+  "contact_ticks": 0,
+  "max_tilt": 1.971681707727864,
+  "end_xy": [
+   2.014364136545552,
+   -0.3811765309738761
+  ],
+  "max_abs_y": 0.4150761870966354,
+  "ticks": 1800,
+  "wall_s": 7.971275329589844,
+  "max_multiplier": 16158.11104849957,
+  "max_rows": 21
+ },
+ {
+  "scenario": "sphere",
+  "title": "Sphere at trunk height",
+  "variant": "rows+steer",
+  "upright": true,
+  "min_clearance": 0.05698117576480907,
+  "contact_ticks": 0,
+  "max_tilt": 1.7011192741833152,
+  "end_xy": [
+   2.4679832256796925,
+   0.4323363565361833
+  ],
+  "max_abs_y": 0.4544971640001933,
+  "ticks": 1800,
+  "wall_s": 8.089063882827759,
+  "max_multiplier": 1169.9051333002512,
+  "max_rows": 21
+ },
+ {
+  "scenario": "staggered",
+  "title": "Three staggered cylinders",
+  "variant": "none",
+  "upright": true,
+  "min_clearance": -0.06765812852555211,
+  "contact_ticks": 1994,
+  "max_tilt": 1.402492028285238,
+  "end_xy": [
+   0.683871280972888,
+   -0.12432653246676485
+  ],
+  "max_abs_y": 0.1265737139746437,
+  "ticks": 2800,
+  "wall_s": 10.434200048446655,
+  "max_multiplier": 0.0,
+  "max_rows": 0
+ },
+ {
+  "scenario": "staggered",
+  "title": "Three staggered cylinders",
+  "variant": "rows",
+  "upright": true,
+  "min_clearance": 0.030504148737814735,
+  "contact_ticks": 0,
+  "max_tilt": 1.8221261466534782,
+  "end_xy": [
+   3.591188825498122,
+   -0.4474857709001845
+  ],
+  "max_abs_y": 0.48095726573975245,
+  "ticks": 2800,
+  "wall_s": 15.09152340888977,
+  "max_multiplier": 31130.023169007134,
+  "max_rows": 28
+ },
+ {
+  "scenario": "staggered",
+  "title": "Three staggered cylinders",
+  "variant": "rows+steer",
+  "upright": true,
+  "min_clearance": 0.05620544955986481,
+  "contact_ticks": 0,
+  "max_tilt": 2.110398041265203,
+  "end_xy": [
+   4.021673957406368,
+   -0.46818663439507635
+  ],
+  "max_abs_y": 0.5128774112906341,
+  "ticks": 2800,
+  "wall_s": 12.930877208709717,
+  "max_multiplier": 1843.9131553472585,
+  "max_rows": 28
+ },
+ {
+  "scenario": "wall",
+  "title": "8-cylinder wall",
+  "variant": "none",
+  "upright": true,
+  "min_clearance": -0.06894415709881968,
+  "contact_ticks": 1667,
+  "max_tilt": 1.4281020272002758,
+  "end_xy": [
+   0.8035286740946613,
+   -0.003305881247866347
+  ],
+  "max_abs_y": 0.05645568160765471,
+  "ticks": 2400,
+  "wall_s": 10.261466026306152,
+  "max_multiplier": 0.0,
+  "max_rows": 0
+ },
+ {
+  "scenario": "wall",
+  "title": "8-cylinder wall",
+  "variant": "rows",
+  "upright": true,
+  "min_clearance": 0.033957463191615245,
+  "contact_ticks": 0,
+  "max_tilt": 2.605809537484596,
+  "end_xy": [
+   0.667014201901558,
+   0.03512083917925066
+  ],
+  "max_abs_y": 0.13166752037225682,
+  "ticks": 2400,
+  "wall_s": 13.137828588485718,
+  "max_multiplier": 17486.42596202851,
+  "max_rows": 44
+ },
+ {
+  "scenario": "wall",
+  "title": "8-cylinder wall",
+  "variant": "rows+steer",
+  "upright": true,
+  "min_clearance": 0.05277666113891705,
+  "contact_ticks": 0,
+  "max_tilt": 2.5812111082226803,
+  "end_xy": [
+   2.6088710345299604,
+   1.4958290062304465
+  ],
+  "max_abs_y": 1.5176255517541974,
+  "ticks": 2400,
+  "wall_s": 11.43078064918518,
+  "max_multiplier": 1367.3531447103303,
+  "max_rows": 42
+ }
+]

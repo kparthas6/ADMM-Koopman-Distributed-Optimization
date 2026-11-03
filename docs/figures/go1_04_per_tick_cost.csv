@@ -1,0 +1,7 @@
+run,body,solve_ms,controller_ms,physics_ms,ticks_per_s
+stand,dhmpc,1.232,1.982,0.229,452.2
+stand,dist,1.185,1.697,0.208,525.0
+trot03,dhmpc,1.224,4.105,0.243,230.0
+trot03,dist,1.256,3.833,0.234,245.9
+trot_T030_10s,dhmpc,1.157,3.932,0.214,241.2
+trot_T030_10s,dist,1.206,3.609,0.243,259.6

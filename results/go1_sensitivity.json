@@ -1,0 +1,243 @@
+{
+ "meta": {
+  "python": "3.13.16",
+  "mujoco": "3.15.0",
+  "jax": "0.11.2",
+  "jaxlib": "0.11.2",
+  "qpax": "0.1.4",
+  "numpy": "2.5.4",
+  "platform": "Linux-6.18.44-fc-v230-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "threads": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
+  },
+  "script": "go1_sensitivity.py",
+  "rel": 1e-09
+ },
+ "max_abs_difference": {
+  "speed": 3.055395894513424e-05,
+  "tilt_max": 0.10870368376151873,
+  "yaw_deg": 0.20859848362951539
+ },
+ "upright_flips": [],
+ "runs": [
+  {
+   "run": "stand",
+   "body": "dist",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.00017905149833006423,
+   "tilt_max": 0.34753521972393064,
+   "yaw_deg": -0.018722531997666034,
+   "speed_base": 0.00017905149833006423,
+   "tilt_max_base": 0.34753521972393064,
+   "yaw_deg_base": -0.018722531997666034
+  },
+  {
+   "run": "stand",
+   "body": "dhmpc",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.00016483955104224253,
+   "tilt_max": 0.34224192215159527,
+   "yaw_deg": -0.019901141863626685,
+   "speed_base": 0.00016483955104224253,
+   "tilt_max_base": 0.34224192215159527,
+   "yaw_deg_base": -0.019901141863626685
+  },
+  {
+   "run": "trot02",
+   "body": "dist",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.1525096405051111,
+   "tilt_max": 2.16202856675753,
+   "yaw_deg": 0.015521201962861662,
+   "speed_base": 0.152509643253076,
+   "tilt_max_base": 2.162028617379057,
+   "yaw_deg_base": 0.015521305520759952
+  },
+  {
+   "run": "trot02",
+   "body": "dhmpc",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.1377296580467294,
+   "tilt_max": 0.675935421639377,
+   "yaw_deg": 0.0016612459548553048,
+   "speed_base": 0.1377296600925372,
+   "tilt_max_base": 0.6759355186128883,
+   "yaw_deg_base": 0.0016612098128970017
+  },
+  {
+   "run": "trot03",
+   "body": "dist",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.25031469640193504,
+   "tilt_max": 3.181794901937173,
+   "yaw_deg": -0.02038132327509142,
+   "speed_base": 0.2503146998946671,
+   "tilt_max_base": 3.181794899379993,
+   "yaw_deg_base": -0.020381072991531638
+  },
+  {
+   "run": "trot03",
+   "body": "dhmpc",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.21760877844996715,
+   "tilt_max": 0.9505572685002736,
+   "yaw_deg": -0.10441886621523927,
+   "speed_base": 0.21760878034255615,
+   "tilt_max_base": 0.9505573134693633,
+   "yaw_deg_base": -0.10441892406397554
+  },
+  {
+   "run": "trot_T025",
+   "body": "dist",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.27719634059157344,
+   "tilt_max": 2.6337617309185197,
+   "yaw_deg": 0.1942991036412354,
+   "speed_base": 0.27719634425680634,
+   "tilt_max_base": 2.6337618782389134,
+   "yaw_deg_base": 0.19429915699834233
+  },
+  {
+   "run": "trot_T025",
+   "body": "dhmpc",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.2893721703145546,
+   "tilt_max": 1.43160437367161,
+   "yaw_deg": -0.00704850884368242,
+   "speed_base": 0.2893721738318954,
+   "tilt_max_base": 1.4316043812367607,
+   "yaw_deg_base": -0.007048504403703624
+  },
+  {
+   "run": "trot_T030",
+   "body": "dist",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.35861765117724115,
+   "tilt_max": 5.132936137847114,
+   "yaw_deg": -1.6041354856149594,
+   "speed_base": 0.3586177139922106,
+   "tilt_max_base": 5.132964813870823,
+   "yaw_deg_base": -1.6041584645075522
+  },
+  {
+   "run": "trot_T030",
+   "body": "dhmpc",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.3637998466587727,
+   "tilt_max": 1.620571183347025,
+   "yaw_deg": 0.05018397950201062,
+   "speed_base": 0.3637998515791205,
+   "tilt_max_base": 1.620571249246264,
+   "yaw_deg_base": 0.050184040288916196
+  },
+  {
+   "run": "trot_T030_10s",
+   "body": "dist",
+   "upright": false,
+   "upright_base": false,
+   "speed": 0.20511387520620214,
+   "tilt_max": 131.41076754933448,
+   "yaw_deg": 75.08595499213354,
+   "speed_base": 0.20514442916514727,
+   "tilt_max_base": 131.519471233096,
+   "yaw_deg_base": 75.29455347576305
+  },
+  {
+   "run": "trot_T030_10s",
+   "body": "dhmpc",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.4386656189022565,
+   "tilt_max": 2.050026234140154,
+   "yaw_deg": 0.9902230072741548,
+   "speed_base": 0.43866565537111046,
+   "tilt_max_base": 2.0500277330861825,
+   "yaw_deg_base": 0.9902256084243701
+  },
+  {
+   "run": "flying",
+   "body": "dist",
+   "upright": false,
+   "upright_base": false,
+   "speed": 0.18726757297248003,
+   "tilt_max": 45.96779099367576,
+   "yaw_deg": -20.332519124592853,
+   "speed_base": 0.18726786135167156,
+   "tilt_max_base": 45.96812863487984,
+   "yaw_deg_base": -20.33746541736411
+  },
+  {
+   "run": "flying",
+   "body": "dhmpc",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.4365629744445746,
+   "tilt_max": 3.1219670151839827,
+   "yaw_deg": 0.0839858521181993,
+   "speed_base": 0.4365629818536359,
+   "tilt_max_base": 3.1219673810690614,
+   "yaw_deg_base": 0.08398598092685247
+  },
+  {
+   "run": "turn",
+   "body": "dist",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.02051850286951452,
+   "tilt_max": 0.9700930838685627,
+   "yaw_deg": 206.74080517389783,
+   "speed_base": 0.02051850325426138,
+   "tilt_max_base": 0.9700929910872726,
+   "yaw_deg_base": 206.74080505498637
+  },
+  {
+   "run": "turn",
+   "body": "dhmpc",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.01166075104635477,
+   "tilt_max": 0.34281236703012125,
+   "yaw_deg": 206.58737492872788,
+   "speed_base": 0.011660751043978677,
+   "tilt_max_base": 0.3428123668815694,
+   "yaw_deg_base": 206.5873749325813
+  },
+  {
+   "run": "strafe",
+   "body": "dist",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.11768183409625538,
+   "tilt_max": 2.328346619483522,
+   "yaw_deg": 0.3478439896615456,
+   "speed_base": 0.11768183522835307,
+   "tilt_max_base": 2.328346741167051,
+   "yaw_deg_base": 0.3478440243942124
+  },
+  {
+   "run": "strafe",
+   "body": "dhmpc",
+   "upright": true,
+   "upright_base": true,
+   "speed": 0.11474667454890955,
+   "tilt_max": 0.7037181938122056,
+   "yaw_deg": 0.24102410479597491,
+   "speed_base": 0.11474667434893225,
+   "tilt_max_base": 0.7037181978333966,
+   "yaw_deg_base": 0.24102406619607183
+  }
+ ]
+}

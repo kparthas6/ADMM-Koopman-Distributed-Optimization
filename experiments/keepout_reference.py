@@ -1,3 +1,4 @@
+import _repro  # noqa: F401  (single-threaded BLAS before numpy loads)
 import os, sys, subprocess, tarfile, io
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "common")); sys.path.insert(0, os.path.join(ROOT, "controller"))

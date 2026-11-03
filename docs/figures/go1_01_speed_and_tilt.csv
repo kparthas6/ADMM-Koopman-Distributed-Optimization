@@ -1,0 +1,15 @@
+run,body,command_m_s,upright,speed_m_s,tilt_deg
+trot02,dhmpc,0.2,True,0.1377,0.676
+trot03,dhmpc,0.3,True,0.2176,0.951
+trot_T025,dhmpc,0.3,True,0.2894,1.432
+trot_T030,dhmpc,0.35,True,0.3638,1.621
+trot_T030_10s,dhmpc,0.4,True,0.4387,2.05
+flying,dhmpc,0.45,True,0.4366,3.122
+strafe,dhmpc,0.2,True,0.1147,0.704
+trot02,dist,0.2,True,0.1525,2.162
+trot03,dist,0.3,True,0.2503,3.182
+trot_T025,dist,0.3,True,0.2772,2.634
+trot_T030,dist,0.35,True,0.3586,5.133
+trot_T030_10s,dist,0.4,False,0.2051,131.519
+flying,dist,0.45,False,0.1873,45.968
+strafe,dist,0.2,True,0.1177,2.328

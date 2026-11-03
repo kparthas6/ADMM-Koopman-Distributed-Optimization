@@ -1,4 +1,7 @@
 import os, sys, time
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_v, "1")                             # single-threaded BLAS: results do not depend on
+os.environ.setdefault("XLA_FLAGS", "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1")  # threads
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "common"))
 import numpy as np
 import jax, jax.numpy as jnp, qpax
@@ -156,20 +159,21 @@ def _seg_dist(c, a, b):
     return np.linalg.norm(a + t[..., None]*ab - c, axis=-1)
 
 
-def steer_offset(pos, yaw_cmd, v_cmd, obs, prev=0.0, cfg=None):
+def steer_offset(pos, yaw_cmd, v_cmd, obs, prev=0.0, cfg=None, bodies=None):
     """Heading offset (rad) from the commanded walking direction: of n_cand headings within +-max_off,
     the one closest to the command (plus a hysteresis pull to `prev`) along which the trunk's body
     segment (rear to front sphere centre, on the body axis), swept `look` m along the direction of
-    travel, clears every obstacle by r_b + `clear`; spheres count where they cross the trunk height.
+    travel, clears every obstacle by r_b + `clear`; spheres count where they cross a body sphere.
     0 when the command is clear; with no heading clear, the least-blocked one. A reference shaper, not
-    a planner: the keep-out rows in layer 1 are what keep the trunk out."""
+    a planner: the keep-out rows in layer 1 are what keep the trunk out. bodies: the body spheres
+    (default KEEPOUT_CFG's, the Go1 trunk's); a sphere obstacle is sliced at each body sphere's height."""
     c = KEEPOUT_CFG["steer"] if cfg is None else cfg
     cy, sy = np.cos(yaw_cmd), np.sin(yaw_cmd)
     vc = np.array([cy*v_cmd[0] - sy*v_cmd[1], sy*v_cmd[0] + cy*v_cmd[1]])
     if np.linalg.norm(vc) < 1e-3:
         return 0.0
-    bod = np.asarray(KEEPOUT_CFG["bodies"], float)
-    xf, xr, rb = bod[:, 0].max(), bod[:, 0].min(), bod[:, 3].max()
+    bod = np.asarray(KEEPOUT_CFG["bodies"] if bodies is None else bodies, float)
+    xf, xr = bod[:, 0].max(), bod[:, 0].min()
     off = np.linspace(-c["max_off"], c["max_off"], c["n_cand"])
     a = np.arctan2(vc[1], vc[0]) + off                        # travel directions
     ab = a - np.arctan2(v_cmd[1], v_cmd[0])                    # body headings that walk them
@@ -184,8 +188,8 @@ def steer_offset(pos, yaw_cmd, v_cmd, obs, prev=0.0, cfg=None):
     ok = np.abs(det) > 1e-9; dd = np.where(ok, det, 1.0)
     al = (q[..., 0]*m2[..., 1] - q[..., 1]*m2[..., 0])/dd; be = (m1[..., 0]*q[..., 1] - m1[..., 1]*q[..., 0])/dd
     dist = np.where(ok & (al >= 0) & (al <= 1) & (be >= 0) & (be <= 1), 0.0, dist)
-    dz = np.where(obs[:, 4] > 0.5, 0.0, obs[:, 2] - pos[2])
-    reach = (obs[:, 3] + rb + c["clear"])**2 - dz**2          # spheres: slice at trunk height, if any
+    dz = np.where(obs[:, 4:5] > 0.5, 0.0, obs[:, 2:3] - pos[2] - bod[:, 2])     # per body sphere (NO, NB)
+    reach = ((obs[:, 3:4] + bod[:, 3] + c["clear"])**2 - dz**2).max(1)   # spheres: slice at each body height
     rr = np.where(reach > 0.0, np.sqrt(np.maximum(reach, 0.0)), -np.inf)      # needed clearance in the plane
     score = (dist - rr[None]).min(1)
     if score[c["n_cand"]//2] > 0.0:
@@ -255,7 +259,7 @@ def run(sim, legs, mode="stand", seconds=10.0, vx=0.0, wz=0.0, push=0.0, vy=0.0,
         if stop is not None and stop():
             break
         q_all, qd_all = sim.leg_state(); pos, tw = sim.trunk_pose()[0][:3], sim.trunk_pose()[1]
-        rpy = sim.trunk_rpy(); R = quat2R(sim.d.qpos[3:7]); com = pos.copy()
+        rpy = sim.trunk_rpy(); R = quat2R(sim.trunk_pose()[0][3:7]); com = pos.copy()
         feet = sim.foot_pos_world(); bias = sim.bias_torque()
         if mode == "trot":
             ph = int(t/T) % 2; s_ph = (t % T)/T

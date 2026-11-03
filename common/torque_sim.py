@@ -7,12 +7,17 @@ _SCENE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "model",
 
 
 class TorqueSim:
-    def __init__(self, control_dt=0.005, sim_dt=0.001, view=None, key_callback=None, obstacles=None):
+    def __init__(self, control_dt=0.005, sim_dt=0.001, view=None, key_callback=None, obstacles=None, terrain=None):
         """obstacles: optional (x, y, r) vertical cylinders (0.5 m tall) and (x, y, z, r) spheres added to
-        the scene as solid world geoms."""
+        the scene as solid world geoms. terrain: optional (x, y, hx, hy, h) boxes on the floor (centre, half
+        sizes, height), ground like the floor."""
         obstacles = [tuple(o) for o in obstacles] if obstacles is not None else []
-        if obstacles:
+        terrain = [tuple(b) for b in terrain] if terrain is not None else []
+        if obstacles or terrain:
             spec = mujoco.MjSpec.from_file(os.path.abspath(_SCENE))
+            for j, (x, y, hx, hy, h) in enumerate(terrain):
+                g = spec.worldbody.add_geom(); g.name = f"terrain{j}"; g.rgba = [0.55, 0.5, 0.45, 1.0]
+                g.type = mujoco.mjtGeom.mjGEOM_BOX; g.size = [hx, hy, 0.5*h]; g.pos = [x, y, 0.5*h]
             for j, o in enumerate(obstacles):
                 g = spec.worldbody.add_geom(); g.name = f"obstacle{j}"; g.rgba = [0.85, 0.35, 0.2, 1.0]
                 if len(o) == 3:
@@ -35,6 +40,7 @@ class TorqueSim:
         self.trunk_bid = oid(mujoco.mjtObj.mjOBJ_BODY, "trunk")
         self.floor_gid = oid(mujoco.mjtObj.mjOBJ_GEOM, "floor")
         self.obstacle_gids = [oid(mujoco.mjtObj.mjOBJ_GEOM, f"obstacle{j}") for j in range(len(obstacles))]
+        self.ground_gids = {self.floor_gid} | {oid(mujoco.mjtObj.mjOBJ_GEOM, f"terrain{j}") for j in range(len(terrain))}
         self.tau_lo = self.m.actuator_ctrlrange[self.aadr, 0].copy()
         self.tau_hi = self.m.actuator_ctrlrange[self.aadr, 1].copy()
         self.mass = float(np.sum(self.m.body_mass))
@@ -88,14 +94,14 @@ class TorqueSim:
         return np.array([self.d.geom_xpos[g].copy() for g in self.foot_gids])
 
     def foot_grf(self):
-        """Ground-reaction force on each foot, world frame (4, 3)."""
+        """Ground-reaction force on each foot (floor and terrain), world frame (4, 3)."""
         F = np.zeros((4, 3))
         for c in range(self.d.ncon):
             con = self.d.contact[c]
             g1, g2 = int(con.geom1), int(con.geom2)
-            if self.floor_gid == g1 and g2 in self.foot_gids:
+            if g1 in self.ground_gids and g2 in self.foot_gids:
                 idx, s = self.foot_gids.index(g2), +1.0
-            elif self.floor_gid == g2 and g1 in self.foot_gids:
+            elif g2 in self.ground_gids and g1 in self.foot_gids:
                 idx, s = self.foot_gids.index(g1), -1.0
             else:
                 continue
@@ -117,6 +123,8 @@ class TorqueSim:
         self.d.ctrl[self.aadr] = tau
         for _ in range(self.substeps):
             mujoco.mj_step(self.m, self.d)
+        mujoco.mj_forward(self.m, self.d)        # kinematics, contacts and bias forces of the new state (mj_step
+                                                 # leaves them at the state before its integration)
         if self._viewer is not None:
             self._sync_view()
         return tau

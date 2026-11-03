@@ -1,3 +1,4 @@
+import _repro  # noqa: F401  (single-threaded BLAS before numpy loads)
 import os, sys, copy, json, time, tempfile, importlib.util
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np

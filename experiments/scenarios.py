@@ -1,3 +1,4 @@
+import _repro  # noqa: F401  (single-threaded BLAS before numpy loads)
 import os, sys, json, time, argparse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "common")); sys.path.insert(0, os.path.join(ROOT, "controller"))
@@ -51,7 +52,9 @@ def run_scenario(name, variant, legs=None, sim=None, verbose=False):
     summary = dict(scenario=name, title=sc["title"], variant=variant, upright=bool(up and tilt.max() < 45),
                    min_clearance=float(L["clear"].min()), contact_ticks=int(contact), max_tilt=float(tilt.max()),
                    end_xy=[float(v) for v in L["xy"][-1]], max_abs_y=float(np.abs(L["xy"][:, 1]).max()),
-                   ticks=int(len(L["roll"])), wall_s=wall)
+                   ticks=int(len(L["roll"])), wall_s=wall,
+                   max_multiplier=float(np.max(L["lam"])) if variant != "none" and len(L["lam"]) else 0.0,
+                   max_rows=int(np.max(L["rows"])) if variant != "none" and len(L["rows"]) else 0)
     return summary, L
 
 

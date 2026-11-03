@@ -97,9 +97,10 @@ with c the row's coefficient vector. This is gpu_sls `get_betas` and `get_constr
 h_k = σ_f Δ² (k+1)² / (2m) + δ          2.0 cm at the first step, 4.0 cm at the last
 ```
 
-A row is used only when its slack at X̄ is below 0.30 m and k ≥ 1 (the first step can move the trunk by
-2 to 6 mm). Rows are soft: an exact penalty L·max(0, row − limit), L = 10⁵, which gives the hard solution
-whenever that is feasible with multipliers below L (they reached about 4·10⁴ in the scenarios).
+A row is used only when its slack at X̄ is below 0.30 m and k ≥ 1 (the first step's forces move the trunk by
+∂p₁/∂W₀ = Δ²/(2m) = 1.6 mm per 100 N). Rows are soft: an exact penalty L·max(0, row − limit), L = 10⁵, which
+gives the hard solution whenever that is feasible with multipliers below L (the largest multiplier in the
+obstacle scenarios is in the README's scenario table).
 
 ## ADMM
 
@@ -164,3 +165,4 @@ swing:  q* = IK of a Raibert foothold from the measured speed with a 6 cm cleara
 | h = Σ_j ‖rowᵀ (C Φ_x + D Φ_u)[k, j]‖₂ | the same, with Φ_u = 0 and Φ_x = (∂X/∂W) E_W |
 | Φ from per-column LQR with FastSLS dual weights | open loop, since the feedback term is never applied |
 | stagewise ADMM QP, parallel-scan Riccati on the GPU | the sharing ADMM with row copies; at N = 8 a scan gives nothing |
+

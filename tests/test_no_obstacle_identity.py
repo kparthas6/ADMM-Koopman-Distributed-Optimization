@@ -8,7 +8,8 @@ HELPER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_trajectories
 
 
 def trajectories(root, out):
-    subprocess.run([sys.executable, "-B", HELPER, root, out], check=True, capture_output=True)
+    """The runs of _trajectories.py with the controller in root, on this checkout's simulator."""
+    subprocess.run([sys.executable, "-B", HELPER, root, out, KR.ROOT], check=True, capture_output=True)
     return np.load(out)
 
 

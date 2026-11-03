@@ -119,18 +119,19 @@ def _bt_core(G4, act, fnom, e0, Dw, Q, lam, mu, rho, relax, caps, f0, l0, iters)
 
 
 def distributed_body_track(e0, D_w, Q, Gs, f_nom, lam, mu, fz_max, rho=None, iters=40, warm=None,
-                           state=None, relax=1.6):
+                           state=None, relax=1.6, n_legs=4):
     """Instantaneous allocation for the stance feet in Gs. Returns the aggregate wrench, the
     forces {i: f_i} and the final consensus residual. `state` carries primal and dual across
-    ticks; `warm` ({i: f_i}) seeds legs without stored state."""
-    feet = sorted(Gs.keys())
-    act = np.zeros(4); G4 = np.zeros((4, 6, 3)); fn = np.zeros((4, 3))
+    ticks; `warm` ({i: f_i}) seeds legs without stored state. n_legs: contributors (4 feet on
+    the Go1, 6 sole points on the H1)."""
+    feet = sorted(Gs.keys()); L = int(n_legs)
+    act = np.zeros(L); G4 = np.zeros((L, 6, 3)); fn = np.zeros((L, 3))
     for i in feet:
         act[i] = 1.0; G4[i] = Gs[i]; fn[i] = f_nom[i]
     if rho is None:
         rho = 0.1*np.trace(D_w.T @ Q @ D_w)/6.0                   # penalty at the curvature's scale
     prev = state.get('bt') if isinstance(state, dict) else None
-    f0 = np.zeros((4, 3)); l0 = np.zeros((4, 6))
+    f0 = np.zeros((L, 3)); l0 = np.zeros((L, 6))
     for i in feet:
         if prev is not None and prev['act'][i] > 0:
             f0[i] = prev['f'][i]; l0[i] = prev['l'][i]
@@ -140,7 +141,7 @@ def distributed_body_track(e0, D_w, Q, Gs, f_nom, lam, mu, fz_max, rho=None, ite
             f0[i] = fn[i]
     W, f, l, res = _bt_core(jnp.array(G4), jnp.array(act), jnp.array(fn), jnp.array(e0), jnp.array(D_w),
                             jnp.array(Q), float(lam), float(mu), float(rho), float(relax),
-                            jnp.array(np.full(4, float(fz_max))), jnp.array(f0), jnp.array(l0), jnp.int32(iters))
+                            jnp.array(np.full(L, float(fz_max))), jnp.array(f0), jnp.array(l0), jnp.int32(iters))
     W = np.asarray(W); f = np.asarray(f)
     if isinstance(state, dict):
         state['bt'] = dict(f=f.copy(), l=np.asarray(l), act=act.copy())

@@ -1,0 +1,635 @@
+{
+ "meta": {
+  "python": "3.13.16",
+  "mujoco": "3.15.0",
+  "jax": "0.11.2",
+  "jaxlib": "0.11.2",
+  "qpax": "0.1.4",
+  "numpy": "2.5.4",
+  "platform": "Linux-6.18.44-fc-v230-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "threads": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
+  },
+  "script": "go1_rough.py",
+  "args": {
+   "heights": [
+    0.01,
+    0.02,
+    0.03
+   ],
+   "layouts": 5,
+   "variants": [
+    "dhmpc",
+    "dhmpc+gate",
+    "dist",
+    "dist+gate"
+   ],
+   "out": "/tmp/claude-0/-home-user-ADMM-Koopman-Distributed-Optimization/fd2e7899-563b-5586-9856-4ce5a94db361/scratchpad/runs/ADMM-Koopman-Quadruped/results/go1_rough.json"
+  }
+ },
+ "runs": [
+  {
+   "layout": 0,
+   "height": 0.01,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 4.29,
+   "tilt_max": 132.67885724385113,
+   "walked": 0.49120605765806435,
+   "bump_ticks": 0.22589792060491493
+  },
+  {
+   "layout": 1,
+   "height": 0.01,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 4.715,
+   "tilt_max": 132.93134687323146,
+   "walked": 0.9895051501907957,
+   "bump_ticks": 0.1084864391951006
+  },
+  {
+   "layout": 2,
+   "height": 0.01,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 5.5600000000000005,
+   "tilt_max": 133.12790930754304,
+   "walked": 0.5295358352430197,
+   "bump_ticks": 0.20579268292682926
+  },
+  {
+   "layout": 3,
+   "height": 0.01,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 10.0,
+   "tilt_max": 62.29645809276479,
+   "walked": 0.3797468693300091,
+   "bump_ticks": 0.18681818181818183
+  },
+  {
+   "layout": 4,
+   "height": 0.01,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 6.965,
+   "tilt_max": 130.26216666461045,
+   "walked": 1.0354997584292183,
+   "bump_ticks": 0.16886377903327057
+  },
+  {
+   "layout": 0,
+   "height": 0.01,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 3.845,
+   "tilt_max": 129.52195381915362,
+   "walked": 0.44219990604050574,
+   "bump_ticks": 0.33746130030959753
+  },
+  {
+   "layout": 1,
+   "height": 0.01,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 5.47,
+   "tilt_max": 130.8726382329263,
+   "walked": 0.4911642814667255,
+   "bump_ticks": 0.20401854714064915
+  },
+  {
+   "layout": 2,
+   "height": 0.01,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 6.69,
+   "tilt_max": 130.35067419780341,
+   "walked": 0.7550639753306284,
+   "bump_ticks": 0.4187256176853056
+  },
+  {
+   "layout": 3,
+   "height": 0.01,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 10.0,
+   "tilt_max": 97.99800458466588,
+   "walked": 0.46121764464489595,
+   "bump_ticks": 0.2268181818181818
+  },
+  {
+   "layout": 4,
+   "height": 0.01,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 7.845,
+   "tilt_max": 129.8523672233137,
+   "walked": 0.9371168538786122,
+   "bump_ticks": 0.2052006783493499
+  },
+  {
+   "layout": 0,
+   "height": 0.01,
+   "variant": "dist",
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 36.137538692130946,
+   "walked": 0.3318134431491049,
+   "bump_ticks": 0.17772727272727273
+  },
+  {
+   "layout": 1,
+   "height": 0.01,
+   "variant": "dist",
+   "upright": false,
+   "seconds": 4.9,
+   "tilt_max": 131.40336629347223,
+   "walked": 0.9973178642309006,
+   "bump_ticks": 0.13559322033898305
+  },
+  {
+   "layout": 2,
+   "height": 0.01,
+   "variant": "dist",
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 33.050949051267935,
+   "walked": 0.5494196337742363,
+   "bump_ticks": 0.08363636363636363
+  },
+  {
+   "layout": 3,
+   "height": 0.01,
+   "variant": "dist",
+   "upright": false,
+   "seconds": 10.0,
+   "tilt_max": 51.489351580855754,
+   "walked": 0.3821955059046222,
+   "bump_ticks": 0.2640909090909091
+  },
+  {
+   "layout": 4,
+   "height": 0.01,
+   "variant": "dist",
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 35.34717639331033,
+   "walked": 0.7881522240347022,
+   "bump_ticks": 0.06954545454545455
+  },
+  {
+   "layout": 0,
+   "height": 0.01,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 4.17,
+   "tilt_max": 129.72785869119159,
+   "walked": 0.4711563897823405,
+   "bump_ticks": 0.36363636363636365
+  },
+  {
+   "layout": 1,
+   "height": 0.01,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 5.345,
+   "tilt_max": 130.263135529162,
+   "walked": 0.5614660688639346,
+   "bump_ticks": 0.1946414499605989
+  },
+  {
+   "layout": 2,
+   "height": 0.01,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 4.83,
+   "tilt_max": 129.55382217168307,
+   "walked": 0.581308924621951,
+   "bump_ticks": 0.225557461406518
+  },
+  {
+   "layout": 3,
+   "height": 0.01,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 4.775,
+   "tilt_max": 129.76105091185872,
+   "walked": 0.5114798361296691,
+   "bump_ticks": 0.3437229437229437
+  },
+  {
+   "layout": 4,
+   "height": 0.01,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 8.47,
+   "tilt_max": 129.6509202942725,
+   "walked": 1.0272664869409394,
+   "bump_ticks": 0.1689545934530095
+  },
+  {
+   "layout": 0,
+   "height": 0.02,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 4.68,
+   "tilt_max": 130.08140550689393,
+   "walked": 0.3222759052445698,
+   "bump_ticks": 0.335387323943662
+  },
+  {
+   "layout": 1,
+   "height": 0.02,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 4.9350000000000005,
+   "tilt_max": 131.27840449703038,
+   "walked": 1.0021686309612308,
+   "bump_ticks": 0.15585509688289806
+  },
+  {
+   "layout": 2,
+   "height": 0.02,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 4.47,
+   "tilt_max": 132.34378035091467,
+   "walked": 0.4880916978033221,
+   "bump_ticks": 0.15447897623400367
+  },
+  {
+   "layout": 3,
+   "height": 0.02,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 10.0,
+   "tilt_max": 78.58475963905389,
+   "walked": 0.5490463223115368,
+   "bump_ticks": 0.4940909090909091
+  },
+  {
+   "layout": 4,
+   "height": 0.02,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 6.915,
+   "tilt_max": 131.27934811223443,
+   "walked": 0.9686562036340856,
+   "bump_ticks": 0.12950094756790903
+  },
+  {
+   "layout": 0,
+   "height": 0.02,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 3.5700000000000003,
+   "tilt_max": 131.8092651503178,
+   "walked": 0.4194335020029862,
+   "bump_ticks": 0.3949671772428884
+  },
+  {
+   "layout": 1,
+   "height": 0.02,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 4.845,
+   "tilt_max": 129.1552466350816,
+   "walked": 0.5928412293392451,
+   "bump_ticks": 0.25748502994011974
+  },
+  {
+   "layout": 2,
+   "height": 0.02,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 6.41,
+   "tilt_max": 131.14841811211127,
+   "walked": 0.7992537774438648,
+   "bump_ticks": 0.37314439946018896
+  },
+  {
+   "layout": 3,
+   "height": 0.02,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 4.095,
+   "tilt_max": 130.3192132062555,
+   "walked": 0.4098910107897381,
+   "bump_ticks": 0.3729146221786065
+  },
+  {
+   "layout": 4,
+   "height": 0.02,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 7.53,
+   "tilt_max": 129.09599305127415,
+   "walked": 0.9208701616991,
+   "bump_ticks": 0.22626025791324736
+  },
+  {
+   "layout": 0,
+   "height": 0.02,
+   "variant": "dist",
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 38.97033623587723,
+   "walked": 0.3320388343801569,
+   "bump_ticks": 0.13045454545454546
+  },
+  {
+   "layout": 1,
+   "height": 0.02,
+   "variant": "dist",
+   "upright": false,
+   "seconds": 5.51,
+   "tilt_max": 131.33019146809636,
+   "walked": 0.9357007564485448,
+   "bump_ticks": 0.16282642089093702
+  },
+  {
+   "layout": 2,
+   "height": 0.02,
+   "variant": "dist",
+   "upright": false,
+   "seconds": 5.63,
+   "tilt_max": 132.82952059832436,
+   "walked": 0.4339801121628135,
+   "bump_ticks": 0.15987933634992457
+  },
+  {
+   "layout": 3,
+   "height": 0.02,
+   "variant": "dist",
+   "upright": false,
+   "seconds": 6.24,
+   "tilt_max": 136.5686217386113,
+   "walked": 0.3351165363214733,
+   "bump_ticks": 0.2361878453038674
+  },
+  {
+   "layout": 4,
+   "height": 0.02,
+   "variant": "dist",
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 32.08601801152974,
+   "walked": 0.7860615492794606,
+   "bump_ticks": 0.07545454545454545
+  },
+  {
+   "layout": 0,
+   "height": 0.02,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 6.085,
+   "tilt_max": 130.17436555300867,
+   "walked": 0.5919944552610884,
+   "bump_ticks": 0.3274523641496119
+  },
+  {
+   "layout": 1,
+   "height": 0.02,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 5.51,
+   "tilt_max": 130.6568456930382,
+   "walked": 0.5785831077877215,
+   "bump_ticks": 0.17972350230414746
+  },
+  {
+   "layout": 2,
+   "height": 0.02,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 4.7250000000000005,
+   "tilt_max": 128.8786696732669,
+   "walked": 0.5337271645816088,
+   "bump_ticks": 0.2279475982532751
+  },
+  {
+   "layout": 3,
+   "height": 0.02,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 4.795,
+   "tilt_max": 128.37816465597257,
+   "walked": 0.4803367734843392,
+   "bump_ticks": 0.4633304572907679
+  },
+  {
+   "layout": 4,
+   "height": 0.02,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 7.845,
+   "tilt_max": 129.0945414690037,
+   "walked": 0.9708238079033075,
+   "bump_ticks": 0.23233465234595818
+  },
+  {
+   "layout": 0,
+   "height": 0.03,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 4.61,
+   "tilt_max": 131.3744238595446,
+   "walked": 0.5153098716353635,
+   "bump_ticks": 0.2718360071301248
+  },
+  {
+   "layout": 1,
+   "height": 0.03,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 4.88,
+   "tilt_max": 130.06796364923196,
+   "walked": 0.9877081498249909,
+   "bump_ticks": 0.14540816326530612
+  },
+  {
+   "layout": 2,
+   "height": 0.03,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 4.68,
+   "tilt_max": 131.01481042255216,
+   "walked": 0.32442407180630517,
+   "bump_ticks": 0.19454225352112675
+  },
+  {
+   "layout": 3,
+   "height": 0.03,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 3.7600000000000002,
+   "tilt_max": 132.6596035841893,
+   "walked": 0.36413913300419815,
+   "bump_ticks": 0.21428571428571427
+  },
+  {
+   "layout": 4,
+   "height": 0.03,
+   "variant": "dhmpc",
+   "upright": false,
+   "seconds": 6.86,
+   "tilt_max": 131.26456863101063,
+   "walked": 1.0266672258497402,
+   "bump_ticks": 0.1272264631043257
+  },
+  {
+   "layout": 0,
+   "height": 0.03,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 3.725,
+   "tilt_max": 128.8846735948911,
+   "walked": 0.4324617005480323,
+   "bump_ticks": 0.38835978835978835
+  },
+  {
+   "layout": 1,
+   "height": 0.03,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 4.795,
+   "tilt_max": 131.7788779649894,
+   "walked": 0.6467988899787978,
+   "bump_ticks": 0.27610008628127697
+  },
+  {
+   "layout": 2,
+   "height": 0.03,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 6.19,
+   "tilt_max": 133.42560799921836,
+   "walked": 0.7170035356151536,
+   "bump_ticks": 0.3609179415855355
+  },
+  {
+   "layout": 3,
+   "height": 0.03,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 3.9450000000000003,
+   "tilt_max": 129.39952319353932,
+   "walked": 0.4062771688250727,
+   "bump_ticks": 0.3832153690596562
+  },
+  {
+   "layout": 4,
+   "height": 0.03,
+   "variant": "dhmpc+gate",
+   "upright": false,
+   "seconds": 7.78,
+   "tilt_max": 130.82692353415086,
+   "walked": 0.8983235843100645,
+   "bump_ticks": 0.23633257403189067
+  },
+  {
+   "layout": 0,
+   "height": 0.03,
+   "variant": "dist",
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 33.75020732303484,
+   "walked": 0.3645251938447698,
+   "bump_ticks": 0.23954545454545453
+  },
+  {
+   "layout": 1,
+   "height": 0.03,
+   "variant": "dist",
+   "upright": false,
+   "seconds": 5.91,
+   "tilt_max": 134.76675033784542,
+   "walked": 0.9525230567231177,
+   "bump_ticks": 0.19609261939218525
+  },
+  {
+   "layout": 2,
+   "height": 0.03,
+   "variant": "dist",
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 30.388421552218293,
+   "walked": 0.5123722109483367,
+   "bump_ticks": 0.11136363636363636
+  },
+  {
+   "layout": 3,
+   "height": 0.03,
+   "variant": "dist",
+   "upright": false,
+   "seconds": 4.845,
+   "tilt_max": 128.19556259762706,
+   "walked": 0.5644491151225766,
+   "bump_ticks": 0.33447390932420873
+  },
+  {
+   "layout": 4,
+   "height": 0.03,
+   "variant": "dist",
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 31.28024520081778,
+   "walked": 0.7833297402110816,
+   "bump_ticks": 0.07954545454545454
+  },
+  {
+   "layout": 0,
+   "height": 0.03,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 4.49,
+   "tilt_max": 128.07720845006685,
+   "walked": 0.44375548513929663,
+   "bump_ticks": 0.3542805100182149
+  },
+  {
+   "layout": 1,
+   "height": 0.03,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 5.1000000000000005,
+   "tilt_max": 131.17920430255205,
+   "walked": 0.5860825149932588,
+   "bump_ticks": 0.2336065573770492
+  },
+  {
+   "layout": 2,
+   "height": 0.03,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 4.705,
+   "tilt_max": 128.7092759050641,
+   "walked": 0.531931997499101,
+   "bump_ticks": 0.24101665205959685
+  },
+  {
+   "layout": 3,
+   "height": 0.03,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 4.66,
+   "tilt_max": 128.66875110510233,
+   "walked": 0.4903936629362731,
+   "bump_ticks": 0.4832155477031802
+  },
+  {
+   "layout": 4,
+   "height": 0.03,
+   "variant": "dist+gate",
+   "upright": false,
+   "seconds": 8.305,
+   "tilt_max": 130.53886656550858,
+   "walked": 0.8831393976484939,
+   "bump_ticks": 0.22192369693713057
+  }
+ ]
+}

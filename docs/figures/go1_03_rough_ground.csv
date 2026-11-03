@@ -1,0 +1,13 @@
+bump_cm,variant,held
+1.0,dhmpc,0
+2.0,dhmpc,0
+3.0,dhmpc,0
+1.0,dhmpc+gate,0
+2.0,dhmpc+gate,0
+3.0,dhmpc+gate,0
+1.0,dist,3
+2.0,dist,2
+3.0,dist,3
+1.0,dist+gate,0
+2.0,dist+gate,0
+3.0,dist+gate,0
