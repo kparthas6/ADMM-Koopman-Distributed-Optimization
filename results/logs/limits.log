@@ -1,0 +1,2 @@
+controller                             step T0.1: 1.25  ramp T0.1: 1.25  push T0.1: 120  step T0.25: 1.0  ramp T0.25: 1.0  push T0.25: 120
+original swing feet and gait timing    step T0.1: 1.0  ramp T0.1: 1.0  push T0.1: 120  step T0.25: 0.5  ramp T0.25: 0.5  push T0.25: 80

@@ -1,635 +1,2421 @@
 {
  "meta": {
-  "python": "3.13.16",
+  "python": "3.13.18",
   "mujoco": "3.15.0",
   "jax": "0.11.2",
   "jaxlib": "0.11.2",
   "qpax": "0.1.4",
   "numpy": "2.5.4",
-  "platform": "Linux-6.18.44-fc-v230-x86_64-with-glibc2.39",
+  "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "threads": {
    "OMP_NUM_THREADS": "1",
    "OPENBLAS_NUM_THREADS": "1",
    "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
   },
-  "script": "go1_rough.py",
-  "args": {
-   "heights": [
-    0.01,
-    0.02,
-    0.03
-   ],
-   "layouts": 5,
-   "variants": [
-    "dhmpc",
-    "dhmpc+gate",
-    "dist",
-    "dist+gate"
-   ],
-   "out": "/tmp/claude-0/-home-user-ADMM-Koopman-Distributed-Optimization/fd2e7899-563b-5586-9856-4ce5a94db361/scratchpad/runs/ADMM-Koopman-Quadruped/results/go1_rough.json"
-  }
+  "script": "go1_rough.py"
  },
+ "layouts": 40,
  "runs": [
   {
    "layout": 0,
    "height": 0.01,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 4.29,
-   "tilt_max": 132.67885724385113,
-   "walked": 0.49120605765806435,
-   "bump_ticks": 0.22589792060491493
-  },
-  {
-   "layout": 1,
-   "height": 0.01,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 4.715,
-   "tilt_max": 132.93134687323146,
-   "walked": 0.9895051501907957,
-   "bump_ticks": 0.1084864391951006
-  },
-  {
-   "layout": 2,
-   "height": 0.01,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 5.5600000000000005,
-   "tilt_max": 133.12790930754304,
-   "walked": 0.5295358352430197,
-   "bump_ticks": 0.20579268292682926
-  },
-  {
-   "layout": 3,
-   "height": 0.01,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 10.0,
-   "tilt_max": 62.29645809276479,
-   "walked": 0.3797468693300091,
-   "bump_ticks": 0.18681818181818183
-  },
-  {
-   "layout": 4,
-   "height": 0.01,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 6.965,
-   "tilt_max": 130.26216666461045,
-   "walked": 1.0354997584292183,
-   "bump_ticks": 0.16886377903327057
-  },
-  {
-   "layout": 0,
-   "height": 0.01,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 3.845,
-   "tilt_max": 129.52195381915362,
-   "walked": 0.44219990604050574,
-   "bump_ticks": 0.33746130030959753
-  },
-  {
-   "layout": 1,
-   "height": 0.01,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 5.47,
-   "tilt_max": 130.8726382329263,
-   "walked": 0.4911642814667255,
-   "bump_ticks": 0.20401854714064915
-  },
-  {
-   "layout": 2,
-   "height": 0.01,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 6.69,
-   "tilt_max": 130.35067419780341,
-   "walked": 0.7550639753306284,
-   "bump_ticks": 0.4187256176853056
-  },
-  {
-   "layout": 3,
-   "height": 0.01,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 10.0,
-   "tilt_max": 97.99800458466588,
-   "walked": 0.46121764464489595,
-   "bump_ticks": 0.2268181818181818
-  },
-  {
-   "layout": 4,
-   "height": 0.01,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 7.845,
-   "tilt_max": 129.8523672233137,
-   "walked": 0.9371168538786122,
-   "bump_ticks": 0.2052006783493499
-  },
-  {
-   "layout": 0,
-   "height": 0.01,
-   "variant": "dist",
    "upright": true,
    "seconds": 10.0,
-   "tilt_max": 36.137538692130946,
-   "walked": 0.3318134431491049,
-   "bump_ticks": 0.17772727272727273
+   "tilt_max": 0.785410777180306,
+   "walked": 1.5799307451185762,
+   "bump_ticks": 0.5795454545454546,
+   "variant": "controller"
   },
   {
    "layout": 1,
    "height": 0.01,
-   "variant": "dist",
-   "upright": false,
-   "seconds": 4.9,
-   "tilt_max": 131.40336629347223,
-   "walked": 0.9973178642309006,
-   "bump_ticks": 0.13559322033898305
-  },
-  {
-   "layout": 2,
-   "height": 0.01,
-   "variant": "dist",
    "upright": true,
    "seconds": 10.0,
-   "tilt_max": 33.050949051267935,
-   "walked": 0.5494196337742363,
-   "bump_ticks": 0.08363636363636363
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5807821064104777,
+   "bump_ticks": 0.48863636363636365,
+   "variant": "controller"
   },
   {
-   "layout": 3,
+   "layout": 2,
    "height": 0.01,
-   "variant": "dist",
-   "upright": false,
-   "seconds": 10.0,
-   "tilt_max": 51.489351580855754,
-   "walked": 0.3821955059046222,
-   "bump_ticks": 0.2640909090909091
-  },
-  {
-   "layout": 4,
-   "height": 0.01,
-   "variant": "dist",
    "upright": true,
    "seconds": 10.0,
-   "tilt_max": 35.34717639331033,
-   "walked": 0.7881522240347022,
-   "bump_ticks": 0.06954545454545455
-  },
-  {
-   "layout": 0,
-   "height": 0.01,
-   "variant": "dist+gate",
-   "upright": false,
-   "seconds": 4.17,
-   "tilt_max": 129.72785869119159,
-   "walked": 0.4711563897823405,
-   "bump_ticks": 0.36363636363636365
-  },
-  {
-   "layout": 1,
-   "height": 0.01,
-   "variant": "dist+gate",
-   "upright": false,
-   "seconds": 5.345,
-   "tilt_max": 130.263135529162,
-   "walked": 0.5614660688639346,
-   "bump_ticks": 0.1946414499605989
-  },
-  {
-   "layout": 2,
-   "height": 0.01,
-   "variant": "dist+gate",
-   "upright": false,
-   "seconds": 4.83,
-   "tilt_max": 129.55382217168307,
-   "walked": 0.581308924621951,
-   "bump_ticks": 0.225557461406518
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5911311979463099,
+   "bump_ticks": 0.5740909090909091,
+   "variant": "controller"
   },
   {
    "layout": 3,
    "height": 0.01,
-   "variant": "dist+gate",
-   "upright": false,
-   "seconds": 4.775,
-   "tilt_max": 129.76105091185872,
-   "walked": 0.5114798361296691,
-   "bump_ticks": 0.3437229437229437
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7401249872315995,
+   "walked": 1.6033235327605302,
+   "bump_ticks": 0.5822727272727273,
+   "variant": "controller"
   },
   {
    "layout": 4,
    "height": 0.01,
-   "variant": "dist+gate",
-   "upright": false,
-   "seconds": 8.47,
-   "tilt_max": 129.6509202942725,
-   "walked": 1.0272664869409394,
-   "bump_ticks": 0.1689545934530095
-  },
-  {
-   "layout": 0,
-   "height": 0.02,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 4.68,
-   "tilt_max": 130.08140550689393,
-   "walked": 0.3222759052445698,
-   "bump_ticks": 0.335387323943662
-  },
-  {
-   "layout": 1,
-   "height": 0.02,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 4.9350000000000005,
-   "tilt_max": 131.27840449703038,
-   "walked": 1.0021686309612308,
-   "bump_ticks": 0.15585509688289806
-  },
-  {
-   "layout": 2,
-   "height": 0.02,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 4.47,
-   "tilt_max": 132.34378035091467,
-   "walked": 0.4880916978033221,
-   "bump_ticks": 0.15447897623400367
-  },
-  {
-   "layout": 3,
-   "height": 0.02,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 10.0,
-   "tilt_max": 78.58475963905389,
-   "walked": 0.5490463223115368,
-   "bump_ticks": 0.4940909090909091
-  },
-  {
-   "layout": 4,
-   "height": 0.02,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 6.915,
-   "tilt_max": 131.27934811223443,
-   "walked": 0.9686562036340856,
-   "bump_ticks": 0.12950094756790903
-  },
-  {
-   "layout": 0,
-   "height": 0.02,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 3.5700000000000003,
-   "tilt_max": 131.8092651503178,
-   "walked": 0.4194335020029862,
-   "bump_ticks": 0.3949671772428884
-  },
-  {
-   "layout": 1,
-   "height": 0.02,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 4.845,
-   "tilt_max": 129.1552466350816,
-   "walked": 0.5928412293392451,
-   "bump_ticks": 0.25748502994011974
-  },
-  {
-   "layout": 2,
-   "height": 0.02,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 6.41,
-   "tilt_max": 131.14841811211127,
-   "walked": 0.7992537774438648,
-   "bump_ticks": 0.37314439946018896
-  },
-  {
-   "layout": 3,
-   "height": 0.02,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 4.095,
-   "tilt_max": 130.3192132062555,
-   "walked": 0.4098910107897381,
-   "bump_ticks": 0.3729146221786065
-  },
-  {
-   "layout": 4,
-   "height": 0.02,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 7.53,
-   "tilt_max": 129.09599305127415,
-   "walked": 0.9208701616991,
-   "bump_ticks": 0.22626025791324736
-  },
-  {
-   "layout": 0,
-   "height": 0.02,
-   "variant": "dist",
    "upright": true,
    "seconds": 10.0,
-   "tilt_max": 38.97033623587723,
-   "walked": 0.3320388343801569,
-   "bump_ticks": 0.13045454545454546
+   "tilt_max": 0.6179123726527352,
+   "walked": 1.5820503711137608,
+   "bump_ticks": 0.495,
+   "variant": "controller"
   },
   {
-   "layout": 1,
-   "height": 0.02,
-   "variant": "dist",
-   "upright": false,
-   "seconds": 5.51,
-   "tilt_max": 131.33019146809636,
-   "walked": 0.9357007564485448,
-   "bump_ticks": 0.16282642089093702
-  },
-  {
-   "layout": 2,
-   "height": 0.02,
-   "variant": "dist",
-   "upright": false,
-   "seconds": 5.63,
-   "tilt_max": 132.82952059832436,
-   "walked": 0.4339801121628135,
-   "bump_ticks": 0.15987933634992457
-  },
-  {
-   "layout": 3,
-   "height": 0.02,
-   "variant": "dist",
-   "upright": false,
-   "seconds": 6.24,
-   "tilt_max": 136.5686217386113,
-   "walked": 0.3351165363214733,
-   "bump_ticks": 0.2361878453038674
-  },
-  {
-   "layout": 4,
-   "height": 0.02,
-   "variant": "dist",
+   "layout": 5,
+   "height": 0.01,
    "upright": true,
    "seconds": 10.0,
-   "tilt_max": 32.08601801152974,
-   "walked": 0.7860615492794606,
-   "bump_ticks": 0.07545454545454545
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5893872739450634,
+   "bump_ticks": 0.3327272727272727,
+   "variant": "controller"
   },
   {
-   "layout": 0,
-   "height": 0.02,
-   "variant": "dist+gate",
-   "upright": false,
-   "seconds": 6.085,
-   "tilt_max": 130.17436555300867,
-   "walked": 0.5919944552610884,
-   "bump_ticks": 0.3274523641496119
-  },
-  {
-   "layout": 1,
-   "height": 0.02,
-   "variant": "dist+gate",
-   "upright": false,
-   "seconds": 5.51,
-   "tilt_max": 130.6568456930382,
-   "walked": 0.5785831077877215,
-   "bump_ticks": 0.17972350230414746
-  },
-  {
-   "layout": 2,
-   "height": 0.02,
-   "variant": "dist+gate",
-   "upright": false,
-   "seconds": 4.7250000000000005,
-   "tilt_max": 128.8786696732669,
-   "walked": 0.5337271645816088,
-   "bump_ticks": 0.2279475982532751
-  },
-  {
-   "layout": 3,
-   "height": 0.02,
-   "variant": "dist+gate",
-   "upright": false,
-   "seconds": 4.795,
-   "tilt_max": 128.37816465597257,
-   "walked": 0.4803367734843392,
-   "bump_ticks": 0.4633304572907679
-  },
-  {
-   "layout": 4,
-   "height": 0.02,
-   "variant": "dist+gate",
-   "upright": false,
-   "seconds": 7.845,
-   "tilt_max": 129.0945414690037,
-   "walked": 0.9708238079033075,
-   "bump_ticks": 0.23233465234595818
-  },
-  {
-   "layout": 0,
-   "height": 0.03,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 4.61,
-   "tilt_max": 131.3744238595446,
-   "walked": 0.5153098716353635,
-   "bump_ticks": 0.2718360071301248
-  },
-  {
-   "layout": 1,
-   "height": 0.03,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 4.88,
-   "tilt_max": 130.06796364923196,
-   "walked": 0.9877081498249909,
-   "bump_ticks": 0.14540816326530612
-  },
-  {
-   "layout": 2,
-   "height": 0.03,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 4.68,
-   "tilt_max": 131.01481042255216,
-   "walked": 0.32442407180630517,
-   "bump_ticks": 0.19454225352112675
-  },
-  {
-   "layout": 3,
-   "height": 0.03,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 3.7600000000000002,
-   "tilt_max": 132.6596035841893,
-   "walked": 0.36413913300419815,
-   "bump_ticks": 0.21428571428571427
-  },
-  {
-   "layout": 4,
-   "height": 0.03,
-   "variant": "dhmpc",
-   "upright": false,
-   "seconds": 6.86,
-   "tilt_max": 131.26456863101063,
-   "walked": 1.0266672258497402,
-   "bump_ticks": 0.1272264631043257
-  },
-  {
-   "layout": 0,
-   "height": 0.03,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 3.725,
-   "tilt_max": 128.8846735948911,
-   "walked": 0.4324617005480323,
-   "bump_ticks": 0.38835978835978835
-  },
-  {
-   "layout": 1,
-   "height": 0.03,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 4.795,
-   "tilt_max": 131.7788779649894,
-   "walked": 0.6467988899787978,
-   "bump_ticks": 0.27610008628127697
-  },
-  {
-   "layout": 2,
-   "height": 0.03,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 6.19,
-   "tilt_max": 133.42560799921836,
-   "walked": 0.7170035356151536,
-   "bump_ticks": 0.3609179415855355
-  },
-  {
-   "layout": 3,
-   "height": 0.03,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 3.9450000000000003,
-   "tilt_max": 129.39952319353932,
-   "walked": 0.4062771688250727,
-   "bump_ticks": 0.3832153690596562
-  },
-  {
-   "layout": 4,
-   "height": 0.03,
-   "variant": "dhmpc+gate",
-   "upright": false,
-   "seconds": 7.78,
-   "tilt_max": 130.82692353415086,
-   "walked": 0.8983235843100645,
-   "bump_ticks": 0.23633257403189067
-  },
-  {
-   "layout": 0,
-   "height": 0.03,
-   "variant": "dist",
+   "layout": 6,
+   "height": 0.01,
    "upright": true,
    "seconds": 10.0,
-   "tilt_max": 33.75020732303484,
-   "walked": 0.3645251938447698,
-   "bump_ticks": 0.23954545454545453
+   "tilt_max": 0.5997414659427212,
+   "walked": 1.5934627451033803,
+   "bump_ticks": 0.4081818181818182,
+   "variant": "controller"
+  },
+  {
+   "layout": 7,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.8131906335452749,
+   "walked": 1.589864888137563,
+   "bump_ticks": 0.4636363636363636,
+   "variant": "controller"
+  },
+  {
+   "layout": 8,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5919850150670114,
+   "bump_ticks": 0.5254545454545455,
+   "variant": "controller"
+  },
+  {
+   "layout": 9,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6904154509353541,
+   "walked": 1.5776236190866237,
+   "bump_ticks": 0.6263636363636363,
+   "variant": "controller"
+  },
+  {
+   "layout": 10,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6627353002023157,
+   "walked": 1.5723641976586067,
+   "bump_ticks": 0.6927272727272727,
+   "variant": "controller"
+  },
+  {
+   "layout": 11,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5972212689344283,
+   "bump_ticks": 0.3231818181818182,
+   "variant": "controller"
+  },
+  {
+   "layout": 12,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6464662259518341,
+   "walked": 1.5843663757572672,
+   "bump_ticks": 0.47363636363636363,
+   "variant": "controller"
+  },
+  {
+   "layout": 13,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5862659902208014,
+   "bump_ticks": 0.45954545454545453,
+   "variant": "controller"
+  },
+  {
+   "layout": 14,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.575476088292653,
+   "bump_ticks": 0.509090909090909,
+   "variant": "controller"
+  },
+  {
+   "layout": 15,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5870732184923073,
+   "bump_ticks": 0.5977272727272728,
+   "variant": "controller"
+  },
+  {
+   "layout": 16,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.583010840176943,
+   "bump_ticks": 0.519090909090909,
+   "variant": "controller"
+  },
+  {
+   "layout": 17,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6010894857434916,
+   "walked": 1.5877101601120587,
+   "bump_ticks": 0.5081818181818182,
+   "variant": "controller"
+  },
+  {
+   "layout": 18,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5946581548103644,
+   "bump_ticks": 0.3790909090909091,
+   "variant": "controller"
+  },
+  {
+   "layout": 19,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5911915829394832,
+   "bump_ticks": 0.505,
+   "variant": "controller"
+  },
+  {
+   "layout": 20,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5817034827207475,
+   "bump_ticks": 0.42363636363636364,
+   "variant": "controller"
+  },
+  {
+   "layout": 21,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6090024456883567,
+   "walked": 1.5863185332332574,
+   "bump_ticks": 0.5613636363636364,
+   "variant": "controller"
+  },
+  {
+   "layout": 22,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.591245748521602,
+   "bump_ticks": 0.48954545454545456,
+   "variant": "controller"
+  },
+  {
+   "layout": 23,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5863566241085776,
+   "bump_ticks": 0.4909090909090909,
+   "variant": "controller"
+  },
+  {
+   "layout": 24,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6308674356035731,
+   "walked": 1.605793651131373,
+   "bump_ticks": 0.5481818181818182,
+   "variant": "controller"
+  },
+  {
+   "layout": 25,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.733512640962831,
+   "walked": 1.5647980923384885,
+   "bump_ticks": 0.8409090909090909,
+   "variant": "controller"
+  },
+  {
+   "layout": 26,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.588108870812326,
+   "bump_ticks": 0.5527272727272727,
+   "variant": "controller"
+  },
+  {
+   "layout": 27,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6686733694454754,
+   "walked": 1.5880392207897673,
+   "bump_ticks": 0.3759090909090909,
+   "variant": "controller"
+  },
+  {
+   "layout": 28,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5874810234486536,
+   "bump_ticks": 0.4690909090909091,
+   "variant": "controller"
+  },
+  {
+   "layout": 29,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6174278718107667,
+   "walked": 1.5825072497626873,
+   "bump_ticks": 0.5536363636363636,
+   "variant": "controller"
+  },
+  {
+   "layout": 30,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.578007790422228,
+   "bump_ticks": 0.6213636363636363,
+   "variant": "controller"
+  },
+  {
+   "layout": 31,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5955255876595695,
+   "bump_ticks": 0.41,
+   "variant": "controller"
+  },
+  {
+   "layout": 32,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.59886600705791,
+   "walked": 1.5795400204508658,
+   "bump_ticks": 0.43772727272727274,
+   "variant": "controller"
+  },
+  {
+   "layout": 33,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6055697653772221,
+   "walked": 1.582858316116571,
+   "bump_ticks": 0.6218181818181818,
+   "variant": "controller"
+  },
+  {
+   "layout": 34,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5953182813202,
+   "walked": 1.5854989235816057,
+   "bump_ticks": 0.5245454545454545,
+   "variant": "controller"
+  },
+  {
+   "layout": 35,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5876011003834034,
+   "bump_ticks": 0.36772727272727274,
+   "variant": "controller"
+  },
+  {
+   "layout": 36,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7946904360974679,
+   "walked": 1.5841305105910768,
+   "bump_ticks": 0.5077272727272727,
+   "variant": "controller"
+  },
+  {
+   "layout": 37,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6499498997551623,
+   "walked": 1.5866736871845104,
+   "bump_ticks": 0.5427272727272727,
+   "variant": "controller"
+  },
+  {
+   "layout": 38,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5940216035224034,
+   "walked": 1.5860468879529206,
+   "bump_ticks": 0.5913636363636363,
+   "variant": "controller"
+  },
+  {
+   "layout": 39,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6165659375977484,
+   "walked": 1.5888573912969663,
+   "bump_ticks": 0.43272727272727274,
+   "variant": "controller"
+  },
+  {
+   "layout": 0,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.8466833637435451,
+   "walked": 1.555878193334913,
+   "bump_ticks": 0.5340909090909091,
+   "variant": "controller"
   },
   {
    "layout": 1,
-   "height": 0.03,
-   "variant": "dist",
-   "upright": false,
-   "seconds": 5.91,
-   "tilt_max": 134.76675033784542,
-   "walked": 0.9525230567231177,
-   "bump_ticks": 0.19609261939218525
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.8404681944906863,
+   "walked": 1.5877359317849864,
+   "bump_ticks": 0.42,
+   "variant": "controller"
   },
   {
    "layout": 2,
-   "height": 0.03,
-   "variant": "dist",
+   "height": 0.02,
    "upright": true,
    "seconds": 10.0,
-   "tilt_max": 30.388421552218293,
-   "walked": 0.5123722109483367,
-   "bump_ticks": 0.11136363636363636
+   "tilt_max": 1.9515788400315488,
+   "walked": 1.567354986778217,
+   "bump_ticks": 0.46454545454545454,
+   "variant": "controller"
   },
   {
    "layout": 3,
-   "height": 0.03,
-   "variant": "dist",
-   "upright": false,
-   "seconds": 4.845,
-   "tilt_max": 128.19556259762706,
-   "walked": 0.5644491151225766,
-   "bump_ticks": 0.33447390932420873
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.7592049658370366,
+   "walked": 1.5217929943410033,
+   "bump_ticks": 0.6636363636363637,
+   "variant": "controller"
   },
   {
    "layout": 4,
-   "height": 0.03,
-   "variant": "dist",
+   "height": 0.02,
    "upright": true,
    "seconds": 10.0,
-   "tilt_max": 31.28024520081778,
-   "walked": 0.7833297402110816,
-   "bump_ticks": 0.07954545454545454
+   "tilt_max": 0.8919918114360239,
+   "walked": 1.6026041273234348,
+   "bump_ticks": 0.375,
+   "variant": "controller"
+  },
+  {
+   "layout": 5,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.8165250696763002,
+   "walked": 1.5747678752953196,
+   "bump_ticks": 0.33954545454545454,
+   "variant": "controller"
+  },
+  {
+   "layout": 6,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7099314276139617,
+   "walked": 1.5699437136522636,
+   "bump_ticks": 0.3577272727272727,
+   "variant": "controller"
+  },
+  {
+   "layout": 7,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.674923257852041,
+   "walked": 1.574160246100202,
+   "bump_ticks": 0.43863636363636366,
+   "variant": "controller"
+  },
+  {
+   "layout": 8,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7612216468189554,
+   "walked": 1.5948035342066889,
+   "bump_ticks": 0.38272727272727275,
+   "variant": "controller"
+  },
+  {
+   "layout": 9,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.8922795913721516,
+   "walked": 1.5838004678257755,
+   "bump_ticks": 0.6513636363636364,
+   "variant": "controller"
+  },
+  {
+   "layout": 10,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.2140545890238439,
+   "walked": 1.5784668788370642,
+   "bump_ticks": 0.6695454545454546,
+   "variant": "controller"
+  },
+  {
+   "layout": 11,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.8488767890983647,
+   "walked": 1.591123805063496,
+   "bump_ticks": 0.2727272727272727,
+   "variant": "controller"
+  },
+  {
+   "layout": 12,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7663240867630435,
+   "walked": 1.5594509088701913,
+   "bump_ticks": 0.42,
+   "variant": "controller"
+  },
+  {
+   "layout": 13,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7325204633149385,
+   "walked": 1.5824778607763745,
+   "bump_ticks": 0.4172727272727273,
+   "variant": "controller"
+  },
+  {
+   "layout": 14,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.5458377653638502,
+   "walked": 1.6009169068462255,
+   "bump_ticks": 0.4668181818181818,
+   "variant": "controller"
+  },
+  {
+   "layout": 15,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 2.054556213606619,
+   "walked": 1.5480577450577768,
+   "bump_ticks": 0.6195454545454545,
+   "variant": "controller"
+  },
+  {
+   "layout": 16,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.9968425423236886,
+   "walked": 1.5626425550103973,
+   "bump_ticks": 0.5427272727272727,
+   "variant": "controller"
+  },
+  {
+   "layout": 17,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.9443867657197625,
+   "walked": 1.583149733130599,
+   "bump_ticks": 0.4718181818181818,
+   "variant": "controller"
+  },
+  {
+   "layout": 18,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7931796578347591,
+   "walked": 1.5924739480261605,
+   "bump_ticks": 0.2877272727272727,
+   "variant": "controller"
+  },
+  {
+   "layout": 19,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.9890253894551402,
+   "walked": 1.5620579358159805,
+   "bump_ticks": 0.45454545454545453,
+   "variant": "controller"
+  },
+  {
+   "layout": 20,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6715328026425946,
+   "walked": 1.5610833635485533,
+   "bump_ticks": 0.3381818181818182,
+   "variant": "controller"
+  },
+  {
+   "layout": 21,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.914951679196063,
+   "walked": 1.5448312950814398,
+   "bump_ticks": 0.5127272727272727,
+   "variant": "controller"
+  },
+  {
+   "layout": 22,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.682510042275353,
+   "walked": 1.5898768872641162,
+   "bump_ticks": 0.37227272727272726,
+   "variant": "controller"
+  },
+  {
+   "layout": 23,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7903336426243132,
+   "walked": 1.5773360712320543,
+   "bump_ticks": 0.44227272727272726,
+   "variant": "controller"
+  },
+  {
+   "layout": 24,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.075971987872047,
+   "walked": 1.5730386995462196,
+   "bump_ticks": 0.53,
+   "variant": "controller"
+  },
+  {
+   "layout": 25,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.8551578437520136,
+   "walked": 1.5469600010968136,
+   "bump_ticks": 0.7618181818181818,
+   "variant": "controller"
+  },
+  {
+   "layout": 26,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.9260684511625008,
+   "walked": 1.5489137194817115,
+   "bump_ticks": 0.49727272727272726,
+   "variant": "controller"
+  },
+  {
+   "layout": 27,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.8015856284021369,
+   "walked": 1.5893601276043383,
+   "bump_ticks": 0.3054545454545455,
+   "variant": "controller"
+  },
+  {
+   "layout": 28,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7832847535263369,
+   "walked": 1.5791873922515007,
+   "bump_ticks": 0.5213636363636364,
+   "variant": "controller"
+  },
+  {
+   "layout": 29,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.1751300384703465,
+   "walked": 1.5664912484352995,
+   "bump_ticks": 0.48045454545454547,
+   "variant": "controller"
+  },
+  {
+   "layout": 30,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.8357540995017427,
+   "walked": 1.5650939253074574,
+   "bump_ticks": 0.5445454545454546,
+   "variant": "controller"
+  },
+  {
+   "layout": 31,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.881120401086712,
+   "walked": 1.599051860850286,
+   "bump_ticks": 0.35545454545454547,
+   "variant": "controller"
+  },
+  {
+   "layout": 32,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7448034911419005,
+   "walked": 1.567040373530985,
+   "bump_ticks": 0.36772727272727274,
+   "variant": "controller"
+  },
+  {
+   "layout": 33,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.1525801090914318,
+   "walked": 1.5763258507077753,
+   "bump_ticks": 0.5559090909090909,
+   "variant": "controller"
+  },
+  {
+   "layout": 34,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.7714381709497096,
+   "walked": 1.554060199254672,
+   "bump_ticks": 0.4772727272727273,
+   "variant": "controller"
+  },
+  {
+   "layout": 35,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7403447904560525,
+   "walked": 1.5818944137987179,
+   "bump_ticks": 0.3509090909090909,
+   "variant": "controller"
+  },
+  {
+   "layout": 36,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.1659469250853092,
+   "walked": 1.5648270941718925,
+   "bump_ticks": 0.43363636363636365,
+   "variant": "controller"
+  },
+  {
+   "layout": 37,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.9313981651507925,
+   "walked": 1.580962791613202,
+   "bump_ticks": 0.4440909090909091,
+   "variant": "controller"
+  },
+  {
+   "layout": 38,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 2.299752466673974,
+   "walked": 1.494767017633119,
+   "bump_ticks": 0.5604545454545454,
+   "variant": "controller"
+  },
+  {
+   "layout": 39,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.9070796663263896,
+   "walked": 1.574932300696094,
+   "bump_ticks": 0.4072727272727273,
+   "variant": "controller"
   },
   {
    "layout": 0,
    "height": 0.03,
-   "variant": "dist+gate",
-   "upright": false,
-   "seconds": 4.49,
-   "tilt_max": 128.07720845006685,
-   "walked": 0.44375548513929663,
-   "bump_ticks": 0.3542805100182149
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 2.1909712113347637,
+   "walked": 1.5582862211460493,
+   "bump_ticks": 0.3577272727272727,
+   "variant": "controller"
   },
   {
    "layout": 1,
    "height": 0.03,
-   "variant": "dist+gate",
-   "upright": false,
-   "seconds": 5.1000000000000005,
-   "tilt_max": 131.17920430255205,
-   "walked": 0.5860825149932588,
-   "bump_ticks": 0.2336065573770492
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.722959293945152,
+   "walked": 1.535366969197132,
+   "bump_ticks": 0.3559090909090909,
+   "variant": "controller"
   },
   {
    "layout": 2,
    "height": 0.03,
-   "variant": "dist+gate",
-   "upright": false,
-   "seconds": 4.705,
-   "tilt_max": 128.7092759050641,
-   "walked": 0.531931997499101,
-   "bump_ticks": 0.24101665205959685
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 3.572977254121604,
+   "walked": 1.562218682524059,
+   "bump_ticks": 0.31227272727272726,
+   "variant": "controller"
   },
   {
    "layout": 3,
    "height": 0.03,
-   "variant": "dist+gate",
    "upright": false,
-   "seconds": 4.66,
-   "tilt_max": 128.66875110510233,
-   "walked": 0.4903936629362731,
-   "bump_ticks": 0.4832155477031802
+   "seconds": 5.14,
+   "tilt_max": 178.81417383771262,
+   "walked": 0.9626381765760932,
+   "bump_ticks": 0.504071661237785,
+   "variant": "controller"
   },
   {
    "layout": 4,
    "height": 0.03,
-   "variant": "dist+gate",
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.0940413627373593,
+   "walked": 1.579618621065528,
+   "bump_ticks": 0.33636363636363636,
+   "variant": "controller"
+  },
+  {
+   "layout": 5,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 2.029719601628532,
+   "walked": 1.5818460717276825,
+   "bump_ticks": 0.28863636363636364,
+   "variant": "controller"
+  },
+  {
+   "layout": 6,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.4297987458605605,
+   "walked": 1.5681209419597069,
+   "bump_ticks": 0.28863636363636364,
+   "variant": "controller"
+  },
+  {
+   "layout": 7,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.0771118486985745,
+   "walked": 1.5446141498949146,
+   "bump_ticks": 0.3704545454545455,
+   "variant": "controller"
+  },
+  {
+   "layout": 8,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.733080330008271,
+   "walked": 1.5986424279255727,
+   "bump_ticks": 0.32136363636363635,
+   "variant": "controller"
+  },
+  {
+   "layout": 9,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.5389219444559883,
+   "walked": 1.542172394361279,
+   "bump_ticks": 0.5595454545454546,
+   "variant": "controller"
+  },
+  {
+   "layout": 10,
+   "height": 0.03,
    "upright": false,
-   "seconds": 8.305,
-   "tilt_max": 130.53886656550858,
-   "walked": 0.8831393976484939,
-   "bump_ticks": 0.22192369693713057
+   "seconds": 5.61,
+   "tilt_max": 173.2394097160176,
+   "walked": 0.9249246976604555,
+   "bump_ticks": 0.5113464447806354,
+   "variant": "controller"
+  },
+  {
+   "layout": 11,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.0668608139178295,
+   "walked": 1.5831423756859584,
+   "bump_ticks": 0.22818181818181818,
+   "variant": "controller"
+  },
+  {
+   "layout": 12,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.6178864375275144,
+   "walked": 1.5840753008996935,
+   "bump_ticks": 0.3481818181818182,
+   "variant": "controller"
+  },
+  {
+   "layout": 13,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.0305046693031004,
+   "walked": 1.5833177986586597,
+   "bump_ticks": 0.32181818181818184,
+   "variant": "controller"
+  },
+  {
+   "layout": 14,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 2.4830469963689685,
+   "walked": 1.589213652668572,
+   "bump_ticks": 0.5009090909090909,
+   "variant": "controller"
+  },
+  {
+   "layout": 15,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 4.802661929561507,
+   "walked": 1.5054893052535163,
+   "bump_ticks": 0.5640909090909091,
+   "variant": "controller"
+  },
+  {
+   "layout": 16,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 9.562183142582786,
+   "walked": 1.5088200308151136,
+   "bump_ticks": 0.5672727272727273,
+   "variant": "controller"
+  },
+  {
+   "layout": 17,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.2525266626214233,
+   "walked": 1.5550003843504163,
+   "bump_ticks": 0.46136363636363636,
+   "variant": "controller"
+  },
+  {
+   "layout": 18,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.563317766711314,
+   "walked": 1.586603925565065,
+   "bump_ticks": 0.26454545454545453,
+   "variant": "controller"
+  },
+  {
+   "layout": 19,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.0692015757542945,
+   "walked": 1.5927587959371985,
+   "bump_ticks": 0.4090909090909091,
+   "variant": "controller"
+  },
+  {
+   "layout": 20,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.833382885682036,
+   "walked": 1.5860948918614015,
+   "bump_ticks": 0.2959090909090909,
+   "variant": "controller"
+  },
+  {
+   "layout": 21,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.2728917866936806,
+   "walked": 1.5562333973314286,
+   "bump_ticks": 0.4113636363636364,
+   "variant": "controller"
+  },
+  {
+   "layout": 22,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.7434397921571683,
+   "walked": 1.5416018135861804,
+   "bump_ticks": 0.5281818181818182,
+   "variant": "controller"
+  },
+  {
+   "layout": 23,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.2626727779116187,
+   "walked": 1.5808426279756258,
+   "bump_ticks": 0.4304545454545455,
+   "variant": "controller"
+  },
+  {
+   "layout": 24,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.5651566004623083,
+   "walked": 1.5185644203925726,
+   "bump_ticks": 0.5195454545454545,
+   "variant": "controller"
+  },
+  {
+   "layout": 25,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.6291265774592103,
+   "walked": 1.5613440851871625,
+   "bump_ticks": 0.5490909090909091,
+   "variant": "controller"
+  },
+  {
+   "layout": 26,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.9909685925841363,
+   "walked": 1.5491456119753548,
+   "bump_ticks": 0.49636363636363634,
+   "variant": "controller"
+  },
+  {
+   "layout": 27,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.485384714670315,
+   "walked": 1.5664001834347052,
+   "bump_ticks": 0.33590909090909093,
+   "variant": "controller"
+  },
+  {
+   "layout": 28,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.3894056364936458,
+   "walked": 1.5583661536575883,
+   "bump_ticks": 0.39045454545454544,
+   "variant": "controller"
+  },
+  {
+   "layout": 29,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.5639278285741773,
+   "walked": 1.552668378185178,
+   "bump_ticks": 0.41545454545454547,
+   "variant": "controller"
+  },
+  {
+   "layout": 30,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.58909678350074,
+   "walked": 1.5449856940132523,
+   "bump_ticks": 0.49863636363636366,
+   "variant": "controller"
+  },
+  {
+   "layout": 31,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.0857553470105121,
+   "walked": 1.5770579929143071,
+   "bump_ticks": 0.3381818181818182,
+   "variant": "controller"
+  },
+  {
+   "layout": 32,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.2688632830432611,
+   "walked": 1.5677135155373825,
+   "bump_ticks": 0.295,
+   "variant": "controller"
+  },
+  {
+   "layout": 33,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 3.996093809236877,
+   "walked": 1.291189651006199,
+   "bump_ticks": 0.4772727272727273,
+   "variant": "controller"
+  },
+  {
+   "layout": 34,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.859268037180465,
+   "walked": 1.5368503790308292,
+   "bump_ticks": 0.5081818181818182,
+   "variant": "controller"
+  },
+  {
+   "layout": 35,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.9566393364628213,
+   "walked": 1.551201756772887,
+   "bump_ticks": 0.2777272727272727,
+   "variant": "controller"
+  },
+  {
+   "layout": 36,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.6742739750000675,
+   "walked": 1.5886046715492879,
+   "bump_ticks": 0.38227272727272726,
+   "variant": "controller"
+  },
+  {
+   "layout": 37,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.642524998685029,
+   "walked": 1.536153236909681,
+   "bump_ticks": 0.37772727272727274,
+   "variant": "controller"
+  },
+  {
+   "layout": 38,
+   "height": 0.03,
+   "upright": false,
+   "seconds": 8.525,
+   "tilt_max": 128.82375621751405,
+   "walked": 0.6205067860209144,
+   "bump_ticks": 0.6225721784776903,
+   "variant": "controller"
+  },
+  {
+   "layout": 39,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 2.0263888018975376,
+   "walked": 1.5140424635317047,
+   "bump_ticks": 0.37,
+   "variant": "controller"
+  },
+  {
+   "layout": 0,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5749507993893255,
+   "walked": 1.524809343131703,
+   "bump_ticks": 0.6281818181818182,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 1,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5508811269557616,
+   "walked": 1.5302888428234633,
+   "bump_ticks": 0.5009090909090909,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 2,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.5225885198502975,
+   "bump_ticks": 0.6031818181818182,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 3,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6216229560063896,
+   "walked": 1.5201221183275262,
+   "bump_ticks": 0.6404545454545455,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 4,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6003028849502269,
+   "walked": 1.5298322448587052,
+   "bump_ticks": 0.4627272727272727,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 5,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5635583536526548,
+   "walked": 1.5353043009468506,
+   "bump_ticks": 0.36227272727272725,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 6,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.532845769657508,
+   "bump_ticks": 0.425,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 7,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5732187734830214,
+   "walked": 1.5292956866564005,
+   "bump_ticks": 0.4809090909090909,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 8,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.5310321608522017,
+   "bump_ticks": 0.5145454545454545,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 9,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.636274345556096,
+   "walked": 1.5254560902939471,
+   "bump_ticks": 0.6981818181818182,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 10,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5726091717441169,
+   "walked": 1.5183561292448764,
+   "bump_ticks": 0.6772727272727272,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 11,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.5429658939600277,
+   "bump_ticks": 0.3440909090909091,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 12,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6441451298150919,
+   "walked": 1.5255001072032182,
+   "bump_ticks": 0.49363636363636365,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 13,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.52593216099591,
+   "bump_ticks": 0.47454545454545455,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 14,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.5188614861516199,
+   "bump_ticks": 0.5131818181818182,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 15,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5730130499348928,
+   "walked": 1.5173493587087457,
+   "bump_ticks": 0.6231818181818182,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 16,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5523756947562295,
+   "walked": 1.5262386513014012,
+   "bump_ticks": 0.5395454545454546,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 17,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5570674560497271,
+   "walked": 1.5329087400772257,
+   "bump_ticks": 0.5322727272727272,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 18,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.538997288720865,
+   "bump_ticks": 0.3981818181818182,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 19,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5615655872355836,
+   "walked": 1.5332083716575453,
+   "bump_ticks": 0.5445454545454546,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 20,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.5365871051787836,
+   "bump_ticks": 0.4131818181818182,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 21,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5593149670087989,
+   "walked": 1.5351844488502426,
+   "bump_ticks": 0.5818181818181818,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 22,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.535514514894024,
+   "bump_ticks": 0.46863636363636363,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 23,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.528127612233427,
+   "bump_ticks": 0.5081818181818182,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 24,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5839374851181082,
+   "walked": 1.524619519892839,
+   "bump_ticks": 0.5522727272727272,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 25,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.679443935803987,
+   "walked": 1.5175154327586287,
+   "bump_ticks": 0.8413636363636363,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 26,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5688146448069865,
+   "walked": 1.5275368782394083,
+   "bump_ticks": 0.5813636363636364,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 27,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.5260378759964357,
+   "bump_ticks": 0.37318181818181817,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 28,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5787870394200637,
+   "walked": 1.5289853535647444,
+   "bump_ticks": 0.5113636363636364,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 29,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5933726292133167,
+   "walked": 1.524970250597388,
+   "bump_ticks": 0.5386363636363637,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 30,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5736200996561095,
+   "walked": 1.5175886977049875,
+   "bump_ticks": 0.639090909090909,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 31,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.5302447768837706,
+   "bump_ticks": 0.4036363636363636,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 32,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.523998483543756,
+   "bump_ticks": 0.46,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 33,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5536470047351101,
+   "walked": 1.5225289255549124,
+   "bump_ticks": 0.6190909090909091,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 34,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5614759403452712,
+   "walked": 1.529316297547285,
+   "bump_ticks": 0.5236363636363637,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 35,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.5280790390364578,
+   "bump_ticks": 0.36454545454545456,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 36,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5480084206264568,
+   "walked": 1.527685322182631,
+   "bump_ticks": 0.5222727272727272,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 37,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.5628661334640527,
+   "walked": 1.5241931599616738,
+   "bump_ticks": 0.5418181818181819,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 38,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.570293322811166,
+   "walked": 1.5235337034915333,
+   "bump_ticks": 0.635,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 39,
+   "height": 0.01,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6142563831722596,
+   "walked": 1.524825279956072,
+   "bump_ticks": 0.42954545454545456,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 0,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.9804069630906268,
+   "walked": 1.50658272485677,
+   "bump_ticks": 0.5636363636363636,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 1,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.608749675978538,
+   "walked": 1.517301405834721,
+   "bump_ticks": 0.4318181818181818,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 2,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.7663254467178318,
+   "walked": 1.5173135396937163,
+   "bump_ticks": 0.4586363636363636,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 3,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.3620104541249427,
+   "walked": 1.5105312978896441,
+   "bump_ticks": 0.6136363636363636,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 4,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6815618544841977,
+   "walked": 1.5220289450956364,
+   "bump_ticks": 0.40636363636363637,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 5,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6877241313386822,
+   "walked": 1.5273146654402496,
+   "bump_ticks": 0.32636363636363636,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 6,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7612534721460747,
+   "walked": 1.5222831411718623,
+   "bump_ticks": 0.3972727272727273,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 7,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.633337280956941,
+   "walked": 1.5173021871275605,
+   "bump_ticks": 0.45227272727272727,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 8,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6487977102821118,
+   "walked": 1.5272249736904595,
+   "bump_ticks": 0.3836363636363636,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 9,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7141740159805031,
+   "walked": 1.500189747896116,
+   "bump_ticks": 0.5881818181818181,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 10,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.024494460575176,
+   "walked": 1.4932992364209787,
+   "bump_ticks": 0.6354545454545455,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 11,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6424202072603532,
+   "walked": 1.5270355434026437,
+   "bump_ticks": 0.2722727272727273,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 12,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6968087098753298,
+   "walked": 1.5125332780194738,
+   "bump_ticks": 0.41954545454545455,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 13,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.8189274493001757,
+   "walked": 1.5197769839050153,
+   "bump_ticks": 0.3845454545454545,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 14,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 3.0075491079554193,
+   "walked": 1.536930420666552,
+   "bump_ticks": 0.4409090909090909,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 15,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.1540665064756312,
+   "walked": 1.486811276201005,
+   "bump_ticks": 0.6313636363636363,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 16,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.1093611480208738,
+   "walked": 1.520203036123678,
+   "bump_ticks": 0.5118181818181818,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 17,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6729875344831873,
+   "walked": 1.517665942626119,
+   "bump_ticks": 0.48863636363636365,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 18,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6678531949206478,
+   "walked": 1.5290129815594888,
+   "bump_ticks": 0.3409090909090909,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 19,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7319203230695577,
+   "walked": 1.5183092365474011,
+   "bump_ticks": 0.4509090909090909,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 20,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6344850026087235,
+   "walked": 1.51517214311523,
+   "bump_ticks": 0.2963636363636364,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 21,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.9782249476560039,
+   "walked": 1.5156153426983403,
+   "bump_ticks": 0.5168181818181818,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 22,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6196291975179736,
+   "walked": 1.5239938908819777,
+   "bump_ticks": 0.4072727272727273,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 23,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 2.3913852645489486,
+   "walked": 1.5254320110345363,
+   "bump_ticks": 0.43636363636363634,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 24,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7106771030352944,
+   "walked": 1.5155466002744276,
+   "bump_ticks": 0.4890909090909091,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 25,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.1484872217714193,
+   "walked": 1.514514998060581,
+   "bump_ticks": 0.7554545454545455,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 26,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.8276058800559887,
+   "walked": 1.5087388563445348,
+   "bump_ticks": 0.5486363636363636,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 27,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6659246845267279,
+   "walked": 1.5228279153218818,
+   "bump_ticks": 0.29545454545454547,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 28,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7920575399280045,
+   "walked": 1.5122417418588445,
+   "bump_ticks": 0.5077272727272727,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 29,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7152072115217879,
+   "walked": 1.5196188120985226,
+   "bump_ticks": 0.49863636363636366,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 30,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7280344842623837,
+   "walked": 1.493231671531386,
+   "bump_ticks": 0.5586363636363636,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 31,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6158302831308529,
+   "walked": 1.5283411137396703,
+   "bump_ticks": 0.3609090909090909,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 32,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.838524610215364,
+   "walked": 1.5152510163367288,
+   "bump_ticks": 0.38636363636363635,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 33,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.6637505554209057,
+   "walked": 1.5085003749018415,
+   "bump_ticks": 0.5422727272727272,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 34,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 2.506422631080214,
+   "walked": 1.5291556389217689,
+   "bump_ticks": 0.52,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 35,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7633081024982734,
+   "walked": 1.5155410764818653,
+   "bump_ticks": 0.3609090909090909,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 36,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.0716582164374135,
+   "walked": 1.5147574199856213,
+   "bump_ticks": 0.4268181818181818,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 37,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7656077497796192,
+   "walked": 1.514599004452614,
+   "bump_ticks": 0.5022727272727273,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 38,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.753654628351888,
+   "walked": 1.503803381561184,
+   "bump_ticks": 0.6186363636363637,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 39,
+   "height": 0.02,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.808120882443054,
+   "walked": 1.5132435250440106,
+   "bump_ticks": 0.38272727272727275,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 0,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.3155926724266211,
+   "walked": 1.4796008895363375,
+   "bump_ticks": 0.5154545454545455,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 1,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.8285317567426921,
+   "walked": 1.5121165360851283,
+   "bump_ticks": 0.40136363636363637,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 2,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 3.096367099665511,
+   "walked": 1.5245796503668556,
+   "bump_ticks": 0.28,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 3,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.8527407590479157,
+   "walked": 1.4287252160932014,
+   "bump_ticks": 0.6413636363636364,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 4,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.1293780251317933,
+   "walked": 1.4998503401548064,
+   "bump_ticks": 0.38,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 5,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7848294623644819,
+   "walked": 1.492843039542888,
+   "bump_ticks": 0.33045454545454545,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 6,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.1884721106829899,
+   "walked": 1.5055961207109507,
+   "bump_ticks": 0.3640909090909091,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 7,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.9670355959039485,
+   "walked": 1.5036165320688994,
+   "bump_ticks": 0.44,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 8,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.9197954051535037,
+   "walked": 1.5088985408084086,
+   "bump_ticks": 0.3759090909090909,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 9,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.8438581036830024,
+   "walked": 1.4724882963854717,
+   "bump_ticks": 0.524090909090909,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 10,
+   "height": 0.03,
+   "upright": false,
+   "seconds": 10.0,
+   "tilt_max": 88.04555776340403,
+   "walked": 0.503281538797123,
+   "bump_ticks": 0.31272727272727274,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 11,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.8012991945747032,
+   "walked": 1.513150739420124,
+   "bump_ticks": 0.2409090909090909,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 12,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.4514248995420755,
+   "walked": 1.4937591005837432,
+   "bump_ticks": 0.3654545454545455,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 13,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.2019194177372194,
+   "walked": 1.5210398987944416,
+   "bump_ticks": 0.34954545454545455,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 14,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 2.3995585884191666,
+   "walked": 1.5016174871500985,
+   "bump_ticks": 0.4618181818181818,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 15,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.7810154143648058,
+   "walked": 1.4701126472289692,
+   "bump_ticks": 0.5618181818181818,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 16,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 3.1001459407651786,
+   "walked": 1.4733631141950072,
+   "bump_ticks": 0.5622727272727273,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 17,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.1972701660039364,
+   "walked": 1.4830873749109288,
+   "bump_ticks": 0.44363636363636366,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 18,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.970614477932779,
+   "walked": 1.5137105549619436,
+   "bump_ticks": 0.2595454545454545,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 19,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.2496933698458375,
+   "walked": 1.5214210931510364,
+   "bump_ticks": 0.44545454545454544,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 20,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.7333650034560883,
+   "walked": 1.5178606994455444,
+   "bump_ticks": 0.26,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 21,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.9752463989513687,
+   "walked": 1.5311310981927082,
+   "bump_ticks": 0.4081818181818182,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 22,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.9998106829662518,
+   "walked": 1.497214620593053,
+   "bump_ticks": 0.4540909090909091,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 23,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.0155468839617636,
+   "walked": 1.5071600436465824,
+   "bump_ticks": 0.4527272727272727,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 24,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.0538869969681628,
+   "walked": 1.4777117009614478,
+   "bump_ticks": 0.4290909090909091,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 25,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.2544563526679333,
+   "walked": 1.5114560342940133,
+   "bump_ticks": 0.6695454545454546,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 26,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.186842579867449,
+   "walked": 1.4954311034237562,
+   "bump_ticks": 0.5559090909090909,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 27,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.108339306567344,
+   "walked": 1.4958135840517213,
+   "bump_ticks": 0.2913636363636364,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 28,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.1684413791083528,
+   "walked": 1.5100880715643268,
+   "bump_ticks": 0.4859090909090909,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 29,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.1522297990498558,
+   "walked": 1.4780991661608007,
+   "bump_ticks": 0.45181818181818184,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 30,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 2.1855297453564977,
+   "walked": 1.3894250560533212,
+   "bump_ticks": 0.4904545454545455,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 31,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.3529551528331416,
+   "walked": 1.518103265058282,
+   "bump_ticks": 0.31681818181818183,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 32,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.4773543407783776,
+   "walked": 1.5068768032520903,
+   "bump_ticks": 0.3,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 33,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 0.8706073592238242,
+   "walked": 1.5063403120377374,
+   "bump_ticks": 0.49818181818181817,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 34,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 2.1201886379534796,
+   "walked": 1.513261877401633,
+   "bump_ticks": 0.47909090909090907,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 35,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.0648785765057553,
+   "walked": 1.4976432047150137,
+   "bump_ticks": 0.28909090909090907,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 36,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.5768590952682826,
+   "walked": 1.466581881532241,
+   "bump_ticks": 0.48772727272727273,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 37,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.7123069030010933,
+   "walked": 1.5236654748996263,
+   "bump_ticks": 0.4390909090909091,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 38,
+   "height": 0.03,
+   "upright": false,
+   "seconds": 10.0,
+   "tilt_max": 90.66749163133798,
+   "walked": 0.9475691675334945,
+   "bump_ticks": 0.47909090909090907,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "layout": 39,
+   "height": 0.03,
+   "upright": true,
+   "seconds": 10.0,
+   "tilt_max": 1.0499562289258075,
+   "walked": 1.4366685572688753,
+   "bump_ticks": 0.39045454545454544,
+   "variant": "original swing feet and gait timing"
   }
  ]
 }

@@ -1,9 +1,10 @@
-"""The README's tables equal the tables generated from the committed result files (experiments/go1_tables.py)."""
-import os, subprocess, sys
+"""The README's tables are generated from results/*.json (experiments/tables.py): the README cannot drift from them."""
+import subprocess, sys, os
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def test_readme_tables_match_results():
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "experiments", "go1_tables.py"), "--check"], capture_output=True, text=True)
-    assert r.returncode == 0, "README.md tables differ from results/*.json: run experiments/go1_tables.py --update-readme" + r.stderr
+def test_readme_tables_match_the_results():
+    r = subprocess.run([sys.executable, os.path.join(HERE, "..", "experiments", "tables.py"), "--check"],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr

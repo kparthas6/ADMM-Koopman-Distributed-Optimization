@@ -1,0 +1,9 @@
+stand         | UP    4.00 s | 0.000 m/s | tilt  0.34 deg | yaw -0 | solve 0.74 ms | controller 1.13 ms | 747 ticks/s
+trot02        | UP    4.00 s | 0.159 m/s | tilt  0.59 deg | yaw -0 | solve 0.83 ms | controller 1.32 ms | 625 ticks/s
+trot03        | UP    4.00 s | 0.246 m/s | tilt  0.73 deg | yaw -0 | solve 0.82 ms | controller 1.29 ms | 636 ticks/s
+trot_T025     | UP    6.00 s | 0.263 m/s | tilt  0.62 deg | yaw +0 | solve 0.82 ms | controller 1.27 ms | 666 ticks/s
+trot_T030     | UP    6.00 s | 0.313 m/s | tilt  0.69 deg | yaw +0 | solve 0.84 ms | controller 1.31 ms | 651 ticks/s
+trot_T030_10s | UP   10.00 s | 0.362 m/s | tilt  0.83 deg | yaw -0 | solve 0.79 ms | controller 1.24 ms | 684 ticks/s
+flying        | UP   10.00 s | 0.416 m/s | tilt  1.17 deg | yaw +0 | solve 0.84 ms | controller 1.31 ms | 651 ticks/s
+turn          | UP   12.00 s | 0.011 m/s | tilt  0.38 deg | yaw +206 | solve 0.93 ms | controller 1.45 ms | 567 ticks/s
+strafe        | UP    4.00 s | 0.154 m/s | tilt  0.73 deg | yaw -0 | solve 0.75 ms | controller 1.18 ms | 700 ticks/s

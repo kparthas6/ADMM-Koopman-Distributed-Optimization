@@ -1,0 +1,98 @@
+{
+ "flying.mp4": {
+  "clip": "flying.mp4",
+  "run": "flying",
+  "title": "Flying trot 0.45 m/s, T = 0.30 s, duty 0.8, 10 s",
+  "upright": true,
+  "speed": 0.41632088945970747,
+  "max_tilt_deg": 1.1661077756953886,
+  "yaw_deg": 0.24566739502907245,
+  "seconds": 10.0
+ },
+ "headon_none.mp4": {
+  "clip": "headon_none.mp4",
+  "run": "headon",
+  "variant": "none",
+  "title": "Cylinder head-on, 0.3 m/s: obstacles not given to the controller",
+  "upright": true,
+  "min_clearance_m": -0.07595012893857644,
+  "contact_ticks": 1179,
+  "max_tilt_deg": 0.6848264529595783,
+  "seconds": 9.0
+ },
+ "headon_rows_steer.mp4": {
+  "clip": "headon_rows_steer.mp4",
+  "run": "headon",
+  "variant": "rows+steer",
+  "title": "Cylinder head-on, 0.3 m/s: keep-out rows + steering",
+  "upright": true,
+  "min_clearance_m": 0.06519214543417706,
+  "contact_ticks": 0,
+  "max_tilt_deg": 0.726098946939617,
+  "seconds": 9.0
+ },
+ "sphere_rows_steer.mp4": {
+  "clip": "sphere_rows_steer.mp4",
+  "run": "sphere",
+  "variant": "rows+steer",
+  "title": "Sphere at trunk height: keep-out rows + steering",
+  "upright": true,
+  "min_clearance_m": 0.06052600802620908,
+  "contact_ticks": 0,
+  "max_tilt_deg": 0.726098946939617,
+  "seconds": 9.0
+ },
+ "staggered_rows_steer.mp4": {
+  "clip": "staggered_rows_steer.mp4",
+  "run": "staggered",
+  "variant": "rows+steer",
+  "title": "Three staggered cylinders: keep-out rows + steering",
+  "upright": true,
+  "min_clearance_m": 0.05633551339086032,
+  "contact_ticks": 0,
+  "max_tilt_deg": 0.604942360479858,
+  "seconds": 14.0
+ },
+ "trot03.mp4": {
+  "clip": "trot03.mp4",
+  "run": "trot03",
+  "title": "Trot 0.3 m/s, 4 s",
+  "upright": true,
+  "speed": 0.24644213183608757,
+  "max_tilt_deg": 0.7299423557688126,
+  "yaw_deg": -0.002484574444508286,
+  "seconds": 4.0
+ },
+ "turn.mp4": {
+  "clip": "turn.mp4",
+  "run": "turn",
+  "title": "Turn 0.3 rad/s, 12 s",
+  "upright": true,
+  "speed": 0.010854585993145163,
+  "max_tilt_deg": 0.379025767260855,
+  "yaw_deg": 206.18353203890842,
+  "seconds": 12.0
+ },
+ "wall_rows.mp4": {
+  "clip": "wall_rows.mp4",
+  "run": "wall",
+  "variant": "rows",
+  "title": "8-cylinder wall: keep-out rows only",
+  "upright": true,
+  "min_clearance_m": 0.04176461925223285,
+  "contact_ticks": 0,
+  "max_tilt_deg": 1.1668138487249073,
+  "seconds": 12.0
+ },
+ "wall_rows_steer.mp4": {
+  "clip": "wall_rows_steer.mp4",
+  "run": "wall",
+  "variant": "rows+steer",
+  "title": "8-cylinder wall: keep-out rows + steering",
+  "upright": true,
+  "min_clearance_m": 0.06246652146324477,
+  "contact_ticks": 0,
+  "max_tilt_deg": 0.7951008235885291,
+  "seconds": 12.0
+ }
+}

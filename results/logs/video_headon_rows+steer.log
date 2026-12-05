@@ -1,0 +1,1 @@
+{"clip": "headon_rows_steer.mp4", "run": "headon", "variant": "rows+steer", "title": "Cylinder head-on, 0.3 m/s: keep-out rows + steering", "upright": true, "min_clearance_m": 0.06519214543417706, "contact_ticks": 0, "max_tilt_deg": 0.726098946939617, "seconds": 9.0}

@@ -1,0 +1,1 @@
+{"clip": "wall_rows_steer.mp4", "run": "wall", "variant": "rows+steer", "title": "8-cylinder wall: keep-out rows + steering", "upright": true, "min_clearance_m": 0.06246652146324477, "contact_ticks": 0, "max_tilt_deg": 0.7951008235885291, "seconds": 12.0}

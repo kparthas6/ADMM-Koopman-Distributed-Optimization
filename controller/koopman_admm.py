@@ -1,21 +1,40 @@
+"""The controller (README "How it works", MATH.md). Every 5 ms one consensus ADMM (consensus_admm.py) solves over a
+160 ms horizon, together: the stance feet's contact forces within their friction pyramids and their legs' joint-torque
+limits, each swing leg's torque plan on its learned Koopman model (KoopmanLeg), and the trunk's tracking, with the
+freely swinging legs' reaction on the trunk coupling them. Its output is all twelve joint torques. The whole tick is
+one compiled program (compiled_tick.py); run() also holds the same tick in Python around the ADMM call
+(CFG["compiled"] False), the reference the compiled program is checked against. Also here: the Koopman operator fit,
+the swing references, the obstacle steering and keep-out helpers, and the command line."""
 import os, sys, time
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")                             # single-threaded BLAS: results do not depend on
 os.environ.setdefault("XLA_FLAGS", "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1")  # threads
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "common"))
 import numpy as np
-import jax, jax.numpy as jnp, qpax
+import jax
 jax.config.update("jax_enable_x64", True)
 import mujoco
 from torque_sim import TorqueSim
 import leg_kinematics as kin
-import dist_wrench as DW, dist_horizon as DH
+import consensus_admm as CA
+import compiled_tick as CT
 
 DIAG = {0: [0, 3], 1: [1, 2]}                                  # trot diagonals
-DHMPC_CFG = {"N": 8, "dt": 0.020, "iters": 8, "tol": 0.0}      # horizon steps and step length, ADMM
-                                                               # iterations per tick, early-stop tolerance
+CFG = {"N": 8, "dt": 0.020, "iters": 8, "tol": 0.0,           # horizon steps and step length (s), ADMM iterations
+                                                               # per tick, early-stop tolerance (0: always iters)
+       "w_swing": 100.0, "share": 1.0,                         # swing agents: w_swing weighs each swing leg's own cost
+                                                               # against the trunk's; share 0 leaves the swing legs
+                                                               # out of the shared sum (no coupling). A swing leg
+                                                               # whose foot is on the ground leaves the coupling for
+                                                               # that tick (its reaction model is a free leg's)
+       "gate": 0.8, "tscale": 1.0,                             # stance torque box: a leg's rows only while the torque
+                                                               # its planned force needs (last tick's plan) exceeds
+                                                               # gate x limit (0: always); tscale its penalty scale
+       "compiled": True}                                       # the whole tick as one compiled program (compiled_tick);
+                                                               # False: the same tick in Python around the ADMM call
+                                                               # (the reference path)
 KEEPOUT_CFG = {"bodies": [[0.19, 0., 0., 0.17], [0., 0., 0., 0.17], [-0.19, 0., 0., 0.17]],   # trunk-frame spheres [x, y, z, r]
-               "rows": dict(sigma_f=20.0, sigma_t=3.0, margin=0.02, act_dist=0.30),   # tube, see DH.KEEPOUT_DEFAULTS
+               "rows": dict(sigma_f=20.0, sigma_t=3.0, margin=0.02, act_dist=0.30),   # tube, see CA.KEEPOUT_DEFAULTS
                "steer": dict(look=0.8, clear=0.06, max_off=1.2, n_cand=49, hyst=0.5, rate=0.8)}
 NZ = 17
 C_Q = np.zeros((3, NZ)); C_Q[:, 0:3] = np.eye(3)
@@ -30,9 +49,11 @@ def phi(q, qd):
 
 
 class KoopmanLeg:
-    """Lifted leg model z+ = A z + B tau and the swing MPC built on it: 6 steps, torque box,
-    solved by qpax in float32 (the precision the operators were fit at). Stage weights: joint
-    angle 1 (wterm on the last step), joint rate wd, torque wr."""
+    """A leg's lifted model z+ = A z + B tau (z = phi(q, qd), tau on top of the bias torque) and its swing cost over
+    N = 6 model steps: stage weights joint angle 1 (wterm on the last step), joint rate wd, torque wr, and the torque
+    box |tau| <= tau_lim. With U the stacked torques (3N), the cost is 1/2 U'HU + c'U: H fixed, c from the leg's state
+    and references (swing_c). The ADMM solves it as one of its agents (consensus_admm); reaction_maps gives the joint
+    rates a plan produces, for the plan's reaction on the trunk."""
     def __init__(self, A, B, hip, ty, N=6, tau_lim=(23.7, 23.7, 35.55), wd=0.01, wterm=8.0, wr=5e-5):
         self.A, self.B, self.hip, self.ty, self.N = A, B, hip, ty, N
         Apow = [np.eye(NZ)]
@@ -45,35 +66,113 @@ class KoopmanLeg:
             for j in range(k+1):
                 Su[NZ*k:NZ*(k+1), 3*j:3*j+3] = AB[k-j]
         wq = np.ones(N); wq[-1] = wterm
-        Qbar = np.zeros((NZ*N, NZ*N)); Rmap = np.zeros((NZ*N, 3)); Rt = np.zeros((NZ*N, 3))
+        Qbar = np.zeros((NZ*N, NZ*N))
         for k in range(N):
             Qbar[NZ*k:NZ*(k+1), NZ*k:NZ*(k+1)] = wq[k]*C_Q.T@C_Q + wd*C_QD.T@C_QD
-            Rmap[NZ*k:NZ*(k+1), :] = wq[k]*C_Q.T
-            Rt[NZ*k:NZ*(k+1), :] = wq[k]*(k+1)*0.0075*C_Q.T
         H = Su.T @ Qbar @ Su + wr*np.eye(3*N)
-        self.SuTQSz, self.SuTR, self.SuTRt = Su.T @ Qbar @ Sz, Su.T @ Rmap, Su.T @ Rt
-        SelN = np.zeros((3, NZ*N)); SelN[:, NZ*(N-1):NZ*N] = C_QD
-        self.Gthr = SelN @ Su
+        self.SuTQSz = Su.T @ Qbar @ Sz
+        Rk, Rdk = np.zeros((NZ*N, 3*N)), np.zeros((NZ*N, 3*N))   # a target and a rate reference per step (preview)
+        for k in range(N):
+            Rk[NZ*k:NZ*(k+1), 3*k:3*k+3] = wq[k]*C_Q.T
+            Rdk[NZ*k:NZ*(k+1), 3*k:3*k+3] = wd*C_QD.T
+        self.SuTRk, self.SuTRdk = Su.T @ Rk, Su.T @ Rdk
         self.tau_lim = np.asarray(tau_lim, float)
-        f32 = jnp.float32
-        self.H = jnp.array(0.5*(H+H.T), f32)
-        self.Aeq, self.beq = jnp.zeros((0, 3*N), f32), jnp.zeros((0,), f32)
-        self._G = jnp.array(np.vstack([np.eye(3*N), -np.eye(3*N)]), f32)
-        self._h = jnp.array(np.tile(self.tau_lim, 2*N), f32)
-        self._solve = jax.jit(lambda c: qpax.solve_qp(self.H, c, self.Aeq, self.beq, self._G, self._h)[0])
+        self.H = 0.5*(H + H.T)
+        self._react = {}
 
-    def thrust_torque(self, qd_dir):
-        """Bang-bang torque maximizing the model's end-of-horizon joint velocity along qd_dir."""
-        g = self.Gthr.T @ np.asarray(qd_dir, float)
-        return (np.tile(self.tau_lim, self.N)*np.sign(g))[:3]
+    def reaction_maps(self, steps):
+        """The joint rates after `steps` model steps from z, C_qd z_steps = CA z + CS U: (CA (3, NZ), CS (3, 3N)),
+        for the reaction of the swing legs on the trunk."""
+        if steps not in self._react:
+            if not 1 <= steps <= self.N:
+                raise ValueError(f"steps must be 1..{self.N}")
+            Ap = [np.linalg.matrix_power(self.A, j) for j in range(steps + 1)]
+            CS = np.zeros((3, 3*self.N))
+            for j in range(steps):
+                CS[:, 3*j:3*j+3] = C_QD @ Ap[steps - 1 - j] @ self.B
+            self._react[steps] = (C_QD @ Ap[steps], CS)
+        return self._react[steps]
 
-    def swing_torque(self, q, qd, q_target, qd_target=None):
-        """First torque of the swing MPC tracking q_target (qd_target: optional rate reference)."""
-        c = self.SuTQSz @ phi(q, qd) - self.SuTR @ q_target
-        if qd_target is not None:
-            c = c - self.SuTRt @ qd_target
-        tau = np.nan_to_num(np.array(self._solve(jnp.asarray(c, jnp.float32)))[:3])   # qpax can NaN at extreme states
-        return np.clip(tau, -self.tau_lim, self.tau_lim)
+    def swing_c(self, q, qd, preview, z=None):
+        """Linear term c of the swing cost at the joint state (q, qd) with preview = (q_k, qd_k), each (N, 3), a joint
+        target and a joint-rate reference for each horizon step (swing_preview). z: phi(q, qd), if already formed."""
+        z = phi(q, qd) if z is None else z
+        return self.SuTQSz @ z - self.SuTRk @ np.ravel(preview[0]) - self.SuTRdk @ np.ravel(preview[1])
+
+
+_SWING_CONST = {}                                              # per (legs' operators, w_swing): stacked Hessians, boxes
+
+
+def _tick_inputs(legs, sim, q_all, qd_all, bias, R, sched, stance, swing_q, f_nom, hp, NH, DTH, dt, prev, bias_st,
+                 cfg, contact=None):
+    """The reference path's per-tick inputs to CA.solve besides the grasp maps: the stance torque box (the stance legs'
+    M_i = J_i' R' and feedforward b_i; rows gated by cfg["gate"]) and the swing agents. Swing leg i plans its torques
+    U_i under w (1/2 U'H_iU + c_i'U) and puts on the trunk the reaction of its joint accelerations over the first
+    horizon step: the generalized force -M_bj qdd on the base, qdd = (C_qd z_s - qd)/DTH with z_s the leg's lifted
+    state after s = DTH/dt model steps, as a wrench in world axes about the trunk origin: G_i U_i + g_i.
+    M_i is needed only for the legs in stance at the first step (the others' torque rows are off and their torque
+    is b_i + U_i), so only theirs are formed. With the feet's sensed contacts (contact, 4 flags), a swing leg whose
+    foot is on the ground is left out of the sharing for this tick (its share 0)."""
+    c = cfg; w = c["w_swing"]; key = (tuple(CT._leg_key(L) for L in legs), w)
+    if key not in _SWING_CONST:
+        _SWING_CONST.clear()
+        _SWING_CONST[key] = (np.stack([w*L.H for L in legs]), np.stack([np.tile(L.tau_lim, L.N) for L in legs]),
+                             np.stack([L.tau_lim for L in legs]))
+    H, lim, tlim = _SWING_CONST[key]
+    Mt, bt, tmask = np.zeros((4, 3, 3)), bias.reshape(4, 3).copy(), np.zeros((4, NH))
+    swm = np.ones(4)
+    for i in sched[0]:
+        swm[i] = 0.0
+        bt[i] = bias_st[3*i:3*i+3]                            # stance legs' feedforward
+        Mt[i] = kin.jac_leg(q_all[3*i:3*i+3], kin.HIP_OFFSETS[i], kin.THIGH_Y[i]).T @ R.T
+        if c["gate"] > 0:                                     # rows only near the limit
+            fp = hp["f"][i] if hp is not None else np.tile(f_nom[i], (NH, 1))
+            if (np.abs(bt[i][None] - fp @ Mt[i].T)/legs[i].tau_lim).max() <= c["gate"]:
+                continue
+        for k in range(NH):
+            if i not in sched[k]:
+                break
+            tmask[i, k] = 1.0
+    n = H.shape[-1]
+    cc, G, g = np.zeros((4, n)), np.zeros((4, 6, n)), np.zeros((4, 6))
+    sw = [i for i in range(4) if swm[i]]
+    if sw:
+        steps = int(round(DTH/dt)); Mbj = sim.base_leg_inertia()
+        TM = Mbj.copy(); TM[3:] = R @ Mbj[3:]                 # T M_bj, T = diag(I, R): body to world angular axes
+        for i in sw:
+            L = legs[i]; qi, qdi = q_all[3*i:3*i+3], qd_all[3*i:3*i+3]; z = phi(qi, qdi)
+            cc[i] = w*L.swing_c(qi, qdi, prev[i], z=z)
+            CAi, CS = L.reaction_maps(steps); TMi = TM[:, 3*i:3*i+3]
+            G[i] = -(TMi @ CS)/DTH; g[i] = -(TMi @ (CAi @ z - qdi))/DTH
+    share = c["share"]
+    if contact is not None:                                   # a swing leg whose foot is down is not coupled
+        share = c["share"]*(np.asarray(contact) < 0.5)
+    return dict(torque=dict(M=Mt, b=bt, lim=tlim, mask=tmask, scale=c["tscale"]),
+                swing_agents=dict(mask=swm, H=H, c=cc, lim=lim, G=G, g=g, share=share))
+
+
+def arc_height(s, clr):
+    """Swing-foot height above its standing height at phase s, clr (1 - cos 2 pi s)/2 (zero vertical speed at lift-off
+    and touchdown), and its derivative d/ds."""
+    return 0.5*clr*(1.0 - np.cos(2*np.pi*s)), clr*np.pi*np.sin(2*np.pi*s)
+
+
+def swing_preview(q0, ft0, home, hip, ty, s_ph, T, dt, N, wz_tot, stride, stride_y, cap_x, y_off, clr, land=1.0):
+    """Per-step references of a swing leg on its arc (run()'s swing target, as a function of the phase s):
+        ft(s) = R_z((wz_tot)(2T)(p - 1/2)) home + [stride (p - 1/2) + cap_x, stride_y (p - 1/2) + y_off, arc_height(s)]
+    with the horizontal progress p = min(s/land, 1) (at the foothold by s = land; home's height is the touchdown
+    height), at s_k = s_ph + k dt/T, k = 1..N (held at touchdown, s = 1), and its rate dft/dt, mapped to joint space
+    through the leg Jacobian at the current target q0 = IK(ft0): q_k = q0 + J^-1 (ft(s_k) - ft0), qd_k = J^-1 dft/dt.
+    Returns (q_k, qd_k), each (N, 3)."""
+    sk = s_ph + np.arange(1, N + 1)*dt/T; moving = (sk < 1.0).astype(float); s = np.minimum(sk, 1.0)
+    pr = np.minimum(s/land, 1.0); dpr = (s < land)/land
+    a = wz_tot*(2*T); cz, sz = np.cos(a*(pr - 0.5)), np.sin(a*(pr - 0.5)); hx, hy, hz = home
+    zh, dzh = arc_height(s, clr)
+    ft = np.stack([cz*hx - sz*hy + stride*(pr - 0.5) + cap_x, sz*hx + cz*hy + stride_y*(pr - 0.5) + y_off, hz + zh], 1)
+    dft = np.stack([(a*(-sz*hx - cz*hy) + stride)*dpr, (a*(cz*hx - sz*hy) + stride_y)*dpr, dzh], 1)
+    Ji = np.linalg.inv(kin.jac_leg(q0, hip, ty))
+    qd = (dft*(moving/T)[:, None]) @ Ji.T
+    return q0 + (ft - ft0) @ Ji.T, qd
 
 
 def learn_operators(samples=9000, cache="leg_ops.npz"):
@@ -88,14 +187,27 @@ def learn_operators(samples=9000, cache="leg_ops.npz"):
 
 
 def _fit_operators(sim, samples):
-    """Ridge regression z+ = A z + B tau per leg on randomized, torque-excited swing motion
+    """Ridge regression z+ = A z + B tau per leg on randomized, torque-excited swing motion (swing_data)
     with the trunk pinned in the air; tau is the torque on top of gravity compensation."""
+    Z, U, Zp = swing_data(sim, samples)
+    A, B = [], []
+    for i in range(4):
+        P = np.vstack([np.array(Z[i]).T, np.array(U[i]).T])
+        AB = np.array(Zp[i]).T @ P.T @ np.linalg.inv(P @ P.T + 1e-5*np.eye(NZ+3))
+        A.append(AB[:, :NZ]); B.append(AB[:, NZ:])
+    return A, B
+
+
+def swing_data(sim, samples, seed=0):
+    """Randomized, torque-excited swing motion with the trunk pinned 30 cm up, samples ticks after 200 of warm-up:
+    per leg the lifted states z (phi), the torques tau on top of the bias torque, and the next lifted states, in time
+    order (Zp[t] is Z[t + 1]). seed 0 is the operators' fit; other seeds give held-out motion of the same kind."""
     Z, U, Zp = [[] for _ in range(4)], [[] for _ in range(4)], [[] for _ in range(4)]
     sim.reset()
     pin = np.array([0., 0., 0.30, 1., 0., 0., 0.])             # feet ~3.5 cm above the floor
     home = [kin.fk_leg(kin.HOME_LEG, kin.HIP_OFFSETS[i], kin.THIGH_Y[i]) for i in range(4)]
     qsw = [kin.HOME_LEG.copy() for _ in range(4)]
-    noise = np.zeros(12); rng = np.random.default_rng(0)
+    noise = np.zeros(12); rng = np.random.default_rng(seed)
     amp = rng.uniform([0.05, 0.02, 0.04], [0.18, 0.08, 0.09], (4, 3)); per = float(rng.choice([0.20, 0.74]))
     for t in range(samples + 200):
         ph = t * sim.control_dt
@@ -122,12 +234,7 @@ def _fit_operators(sim, samples):
             for i in range(4):
                 Z[i].append(phi(q_all[3*i:3*i+3], qd_all[3*i:3*i+3]))
                 U[i].append(u[3*i:3*i+3]); Zp[i].append(phi(qn[3*i:3*i+3], qdn[3*i:3*i+3]))
-    A, B = [], []
-    for i in range(4):
-        P = np.vstack([np.array(Z[i]).T, np.array(U[i]).T])
-        AB = np.array(Zp[i]).T @ P.T @ np.linalg.inv(P @ P.T + 1e-5*np.eye(NZ+3))
-        A.append(AB[:, :NZ]); B.append(AB[:, NZ:])
-    return A, B
+    return Z, U, Zp
 
 
 def skew(r):
@@ -165,7 +272,7 @@ def steer_offset(pos, yaw_cmd, v_cmd, obs, prev=0.0, cfg=None, bodies=None):
     segment (rear to front sphere centre, on the body axis), swept `look` m along the direction of
     travel, clears every obstacle by r_b + `clear`; spheres count where they cross a body sphere.
     0 when the command is clear; with no heading clear, the least-blocked one. A reference shaper, not
-    a planner: the keep-out rows in layer 1 are what keep the trunk out. bodies: the body spheres
+    a planner: the keep-out rows in the ADMM are what keep the trunk out. bodies: the body spheres
     (default KEEPOUT_CFG's, the Go1 trunk's); a sphere obstacle is sliced at each body sphere's height."""
     c = KEEPOUT_CFG["steer"] if cfg is None else cfg
     cy, sy = np.cos(yaw_cmd), np.sin(yaw_cmd)
@@ -215,24 +322,27 @@ def ik_leg(target, q0, hip, ty, iters=10):
     return q
 
 
-def run(sim, legs, mode="stand", seconds=10.0, vx=0.0, wz=0.0, push=0.0, vy=0.0, iters=30,
-        body="dhmpc", verbose=True, contact_gate=False, gait_T=0.10, duty=1.0, k_cap=0.10, stop=None,
-        obstacles=None, steer=True):
-    """Closed loop. mode 'stand' | 'trot' (diagonal pairs swap every gait_T, duty < 1 adds
-    flight); body 'dhmpc' (horizon, DHMPC_CFG) | 'dist' (instantaneous, `iters` iterations);
-    k_cap is the foothold capture gain (0 disables capture).
-    vx, vy, wz may be callables of time; `stop()` is polled every tick. Returns (log, upright).
+def run(sim, legs, mode="stand", seconds=10.0, vx=0.0, wz=0.0, vy=0.0, verbose=True, gait_T=0.10, duty=1.0,
+        k_cap=0.10, obstacles=None, steer=True, cfg=None, touchdown="ground", land=0.85, t_adapt=2.0, T_min=0.08, t_dead=0.1):
+    """Closed loop. mode 'stand' | 'trot' (diagonal pairs swap every gait_T, duty < 1 adds flight);
+    k_cap is the foothold capture gain (0 disables capture). cfg: changes to CFG for this run.
+    vx, vy, wz may be callables of time. Returns (log, upright).
+    The swing feet: touchdown 'ground' lands each on the ground plane under it (the stance feet's height, seen from
+    the tilted trunk), 'home' at the home pose's height; their horizontal progress reaches the foothold by the phase
+    land. t_adapt: the gait steps faster when the measured velocity departs from the command by more than t_dead,
+    half-period gait_T/(1 + t_adapt max(0, |v - v_cmd| - t_dead)), at least T_min (0: gait_T always).
+    touchdown='home', land=1, t_adapt=0 is the original controller.
     obstacles: (x, y, r) cylinders and (x, y, z, r) spheres kept clear of the trunk's body spheres
-    (KEEPOUT_CFG) by keep-out rows in the dhmpc horizon; steer bends the walking direction around
-    them. The log then also holds per tick the trunk xy, the body-sphere clearance (m), obstacle
-    contacts, the plan's smallest clearance over the horizon, the active keep-out rows, the largest
-    row multiplier and the steering heading offset (rad)."""
-    if body not in ("dist", "dhmpc"):
-        raise ValueError("body must be 'dist' or 'dhmpc'")
+    (KEEPOUT_CFG) by keep-out rows in the ADMM; steer bends the walking direction around them. The log
+    then also holds per tick the trunk xy, the body-sphere clearance (m), obstacle contacts, the plan's
+    smallest clearance over the horizon, the active keep-out rows, the largest row multiplier and the
+    steering heading offset (rad)."""
+    C = dict(CFG, **(cfg or {}))
+    if set(C) != set(CFG):
+        raise ValueError(f"unknown settings: {sorted(set(C) - set(CFG))}")
+    compiled = bool(C["compiled"])
     obs = obstacle_array(obstacles) if obstacles is not None and len(obstacles) else None
-    if obs is not None and body != "dhmpc":
-        raise ValueError("obstacles need body='dhmpc'")
-    NH, DTH, NIT, TOL = DHMPC_CFG["N"], DHMPC_CFG["dt"], DHMPC_CFG["iters"], DHMPC_CFG["tol"]
+    NH, DTH, NIT, TOL = C["N"], C["dt"], C["iters"], C["tol"]
     yaw_ref = float(sim.trunk_rpy()[2]); I_yaw = 0.0
     m_tot = sim.mass
     I_BODY = np.diag([0.1268, 0.394, 0.4229])                 # composite inertia at home stance (roll, pitch, yaw)
@@ -246,29 +356,41 @@ def run(sim, legs, mode="stand", seconds=10.0, vx=0.0, wz=0.0, push=0.0, vy=0.0,
     for _ in range(200):                                      # settle at the home pose
         q, qd = sim.leg_state(); sim.step(80*(sim.q_home-q) - 2*qd + sim.bias_torque())
     nst = int(seconds/dt); cmd = (vx, vy, wz); live = any(callable(c) for c in cmd)
-    bt_state, h_state = {}, {}
+    h_state = {}
     log = {k: [] for k in ["roll", "pitch", "yaw", "z", "wz", "vx", "qpos"] +
            (["xy", "clear", "hits", "plan_clear", "rows", "lam", "steer"] if obs is not None else [])}
     swing_q = {i: kin.HOME_LEG.copy() for i in range(4)}; t0 = time.time()
+    gz_meas, gphase = None, 0.0                               # the stance feet's height (world); the gait phase
     yaw_off, yaw_un = 0.0, yaw_ref
     bod = np.asarray(KEEPOUT_CFG["bodies"], float)
+    prog = None; python_path = not compiled                   # the reference path: the tick in Python
+    if compiled:
+        prog = CT.Program(legs, C, NH, DTH, dt, m_tot, mg, MU, 0.005, TOL, Q_trk, CLR, NO=0 if obs is None else len(obs),
+                          NB=0 if obs is None else len(bod), ko=KEEPOUT_CFG["rows"], I_body=I_BODY)
     for stp in range(nst):
         t = stp*dt
         if live:
             vx, vy, wz = (c(t) if callable(c) else c for c in cmd)
-        if stop is not None and stop():
-            break
         q_all, qd_all = sim.leg_state(); pos, tw = sim.trunk_pose()[0][:3], sim.trunk_pose()[1]
         rpy = sim.trunk_rpy(); R = quat2R(sim.trunk_pose()[0][3:7]); com = pos.copy()
         feet = sim.foot_pos_world(); bias = sim.bias_torque()
+        bias_st = bias - sim.passive_torque()                 # stance feedforward: also cancels the joints' damping
+        Tc = T                                                # this tick's half-period
+        if t_adapt > 0:                                       # step faster when the velocity departs from the command
+            vb0 = R.T @ tw[0:3]
+            Tc = max(T_min, T/(1.0 + t_adapt*max(0.0, float(np.hypot(vb0[0] - vx, vb0[1] - vy)) - t_dead)))
+            phi_now = gphase; gphase = gphase + dt/Tc
         if mode == "trot":
-            ph = int(t/T) % 2; s_ph = (t % T)/T
+            if t_adapt > 0:
+                ph = int(phi_now) % 2; s_ph = phi_now % 1.0
+            else:
+                ph = int(t/T) % 2; s_ph = (t % T)/T
             stance = DIAG[ph] if s_ph < duty else []
             lifted = DIAG[ph] if (duty < 1.0 and s_ph >= duty) else []
         else:
             stance = [0, 1, 2, 3]; s_ph = 0.0; lifted = []
-        reach = set()
-        if contact_gate and mode == "trot":                   # force only to feet that are down:
+        reach = set(); cvec = None
+        if mode == "trot":                                    # force only to feet that are down:
             cvec = sim.contacts(); sched_now = set(stance)    # late feet reach, early feet join
             reach = {i for i in sched_now if cvec[i] < 0.5}
             early = {i for i in range(4) if i not in sched_now and cvec[i] > 0.5 and s_ph > 0.6}
@@ -291,67 +413,97 @@ def run(sim, legs, mode="stand", seconds=10.0, vx=0.0, wz=0.0, push=0.0, vy=0.0,
         e_th_w = Rz @ np.array([rpy[0], rpy[1], 0.]) + np.array([0., 0., e_yaw])
         v_ref_w = Rz @ np.array([vx, vy, 0.])
         I_W = Rz @ I_BODY @ Rz.T
-        if body == "dhmpc":
-            sched = ([[0, 1, 2, 3]]*NH if mode != "trot"
-                     else [DIAG[int((t + k*DTH)/T) % 2] if ((t + k*DTH) % T)/T < duty else [] for k in range(NH)])
-            if mode == "trot":
-                if contact_gate:
-                    sched[0] = list(stance)
-                gz = float(np.mean([feet[i][2] for i in stance])) if stance else 0.0
-                v_cmd_w = Rz @ np.array([vx, vy, 0.])
-                Gs_seq = []
-                for k, st in enumerate(sched):                # feet due to land advance with the command
-                    com_k = com + v_cmd_w*(k*DTH)             # until their touchdown, then hold
-                    fk = {}
-                    for i in st:
-                        tdo = max(0.0, int((t + k*DTH)/T)*T - t)
-                        fk[i] = np.r_[(feet[i] + v_cmd_w*tdo)[:2], gz] if tdo > 0.0 else feet[i]
-                    Gs_seq.append(grasp_maps(fk, com_k, st))
-            else:
-                Gs_seq = [grasp_maps(feet, com, st) for st in sched]
-            vd = [v_ref_w - 25.0*np.array([0., 0., -ez_]) for _ in range(NH)]
-            wd = [np.array([0., 0., wz + wz_ff]) - np.array([40., 40., 3.5])*e_th_w for _ in range(NH)]
-            ko = None
-            if obs is not None:                               # pose [p, Theta] with unwrapped yaw
-                yaw_un += (rpy[2] - yaw_un + np.pi) % (2*np.pi) - np.pi
-                ko = dict(KEEPOUT_CFG["rows"], obstacles=obs, bodies=bod,
-                          pose0=np.r_[pos, Rz @ np.array([rpy[0], rpy[1], 0.]) + np.array([0., 0., yaw_un])])
-            _, Ftr = DH.distributed_horizon(np.concatenate([tw[0:3], w_w]), vd, wd, Gs_seq, f_nom, Q_trk, m_tot,
-                                            I_W, DTH, NH, 0.005, MU, mg, iters=NIT, state=h_state,
-                                            shift=dt/DTH, tol=TOL, keepout=ko)
-            F = {i: (Ftr[i][0] if i in Ftr else f_nom[i]) for i in stance}
-        else:
-            e0, D_w = DW.body_tracking_terms(dict(v=tw[0:3], w=w_w, e_p=np.array([0., 0., -ez_]), e_th=e_th_w),
-                                             dict(v_ref=v_ref_w, w_ref=np.array([0., 0., wz])), m_tot, I_W, dt,
-                                             gains=(25.0, np.array([40., 40., 3.5])), damp=(0.6, 0.5))
-            _, F, _ = DW.distributed_body_track(e0, D_w, Q_trk, grasp_maps(feet, com, stance), f_nom, 0.005, MU, mg,
-                                                iters=iters, state=bt_state)
-        tau = np.zeros(12)
         v_b = R.T @ tw[0:3]
         v_fwd = float(np.clip(v_b[0], -0.2, 1.2))            # Raibert footholds from MEASURED speed
-        stride = v_fwd*(2*T)*0.5; stride_y = vy*(2*T)*0.5
+        stride = v_fwd*(2*Tc)*0.5; stride_y = vy*(2*Tc)*0.5
         cap_x = float(np.clip(k_cap*(v_fwd - vx), -0.06, 0.06))
-        for i in range(4):
-            qi = q_all[3*i:3*i+3]; qdi = qd_all[3*i:3*i+3]
-            if i in stance:
-                J = kin.jac_leg(qi, kin.HIP_OFFSETS[i], kin.THIGH_Y[i])
-                tau[3*i:3*i+3] = bias[3*i:3*i+3] - J.T @ (R.T @ F[i])
-            else:
-                dpsi = (wz + wz_ff)*(2*T)*(s_ph-0.5); cz, sz = np.cos(dpsi), np.sin(dpsi); hf = home[i]
+        if touchdown == "ground":                             # the ground plane under each foot, from the trunk
+            st_now = [i for i in range(4) if (cvec[i] > 0.5 if cvec is not None else i in stance)]
+            if st_now:
+                gz_meas = float(np.mean([feet[i][2] for i in st_now]))
+        if touchdown == "ground" and gz_meas is not None:
+            zt = [(gz_meas - pos[2] - R[2, 0]*home[i][0] - R[2, 1]*home[i][1])/R[2, 2] for i in range(4)]
+        else:                                                 # (or before any foot has touched the ground)
+            zt = [home[i][2] for i in range(4)]
+        prev = {}                                             # per-step swing references (preview)
+        for i in (range(4) if python_path else ()):           # swing targets (they do not depend on the solve)
+            if i not in stance:
+                pr = min(s_ph/land, 1.0)                      # horizontal progress: at the foothold by s = land
+                dpsi = (wz + wz_ff)*(2*Tc)*(pr-0.5); cz, sz = np.cos(dpsi), np.sin(dpsi); hf = np.r_[home[i][:2], zt[i]]
                 fr = np.array([cz*hf[0]-sz*hf[1], sz*hf[0]+cz*hf[1], hf[2]])
                 if i in lifted:                               # flight: tuck back, ready to sweep
                     ft = fr + np.array([-0.45*stride, k_cap*v_b[1], 0.04])
                 elif i in reach:                              # late touchdown: reach down at the foothold
                     ft = fr + np.array([stride*0.5, stride_y*0.5 + k_cap*v_b[1], -0.03])
                 else:
-                    ft = fr + np.array([stride*(s_ph-0.5) + cap_x, stride_y*(s_ph-0.5) + k_cap*v_b[1],
-                                        CLR*np.sin(np.pi*s_ph)])
+                    ft = fr + np.array([stride*(pr-0.5) + cap_x, stride_y*(pr-0.5) + k_cap*v_b[1],
+                                        arc_height(s_ph, CLR)[0]])
                 swing_q[i] = ik_leg(ft, swing_q[i], kin.HIP_OFFSETS[i], kin.THIGH_Y[i])
-                tau[3*i:3*i+3] = bias[3*i:3*i+3] + legs[i].swing_torque(qi, qdi, swing_q[i])
-        if push > 0 and 1.0 <= t < 1.15:
-            sim.d.xfrc_applied[sim.trunk_bid, :3] = np.array([push, push*0.5, 0.])
-        else:
-            sim.d.xfrc_applied[sim.trunk_bid, :6] = 0.
+                Nsw = legs[i].N
+                if i in lifted or i in reach:                 # held targets: the same reference at every step
+                    prev[i] = (np.tile(swing_q[i], (Nsw, 1)), np.zeros((Nsw, 3)))
+                else:
+                    prev[i] = swing_preview(swing_q[i], ft, hf, kin.HIP_OFFSETS[i], kin.THIGH_Y[i], s_ph, Tc,
+                                            dt, Nsw, wz + wz_ff, stride, stride_y, cap_x, k_cap*v_b[1], CLR, land)
+        sched = ([[0, 1, 2, 3]]*NH if mode != "trot"
+                 else [DIAG[int((t + k*DTH)/T) % 2] if ((t + k*DTH) % T)/T < duty else [] for k in range(NH)]
+                 if t_adapt <= 0 else
+                 [DIAG[int(phi_now + k*DTH/Tc) % 2] if (phi_now + k*DTH/Tc) % 1.0 < duty else [] for k in range(NH)])
+        tdo_k = ([max(0.0, int((t + k*DTH)/T)*T - t) for k in range(NH)] if t_adapt <= 0 else   # time to touchdown
+                 [max(0.0, (int(phi_now + k*DTH/Tc) - phi_now)*Tc) for k in range(NH)])
+        if mode == "trot":
+            sched[0] = list(stance)                           # the feet sensed down now
+            gz = float(np.mean([feet[i][2] for i in stance])) if stance else 0.0
+            v_cmd_w = Rz @ np.array([vx, vy, 0.])
+            Gs_seq = []
+            for k, st in (enumerate(sched) if python_path else ()):   # feet due to land advance with the command
+                com_k = com + v_cmd_w*(k*DTH)                 # until their touchdown, then hold
+                fk = {}
+                for i in st:
+                    tdo = tdo_k[k]
+                    fk[i] = np.r_[(feet[i] + v_cmd_w*tdo)[:2], gz] if tdo > 0.0 else feet[i]
+                Gs_seq.append(grasp_maps(fk, com_k, st))
+        elif python_path:
+            Gs_seq = [grasp_maps(feet, com, st) for st in sched]
+        vd = [v_ref_w - 25.0*np.array([0., 0., -ez_]) for _ in range(NH)]
+        wd = [np.array([0., 0., wz + wz_ff]) - np.array([40., 40., 3.5])*e_th_w for _ in range(NH)]
+        ko = None
+        if obs is not None:                                   # pose [p, Theta] with unwrapped yaw
+            yaw_un += (rpy[2] - yaw_un + np.pi) % (2*np.pi) - np.pi
+            ko = dict(KEEPOUT_CFG["rows"], obstacles=obs, bodies=bod,
+                      pose0=np.r_[pos, Rz @ np.array([rpy[0], rpy[1], 0.]) + np.array([0., 0., yaw_un])])
+        aux = None
+        if compiled:                                          # the whole tick as one compiled program (compiled_tick)
+            trot = mode == "trot"; act_ = np.zeros((4, NH))
+            for k, st in enumerate(sched):
+                act_[st, k] = 1.0
+            inp = dict(x0=np.concatenate([tw[0:3], w_w]), vd=vd[0], wd=wd[0], I_W=I_W, act=act_, com=com, feet=feet,
+                       q=q_all, qd=qd_all, bias=bias, bias_st=bias_st, Rb=R, s_ph=s_ph, T=Tc, wzt=wz + wz_ff,
+                       stride=stride, stride_y=stride_y, cap_x=cap_x, kcy=k_cap*v_b[1],
+                       tdo=tdo_k if trot else 0.0, zt=zt, land=land,
+                       adv=v_cmd_w if trot else 0.0, gz=gz if trot else 0.0,
+                       lifted=[float(i in lifted) for i in range(4)], reach=[float(i in reach) for i in range(4)])
+            if len(sched[0]) < 4:                             # swing legs: their reaction on the trunk
+                inp["Mbj"] = sim.base_leg_inertia()
+            share = C["share"]*np.ones(4)                     # only freely swinging legs are coupled
+            share = share*((cvec if cvec is not None else sim.contacts()) < 0.5)
+            if obs is not None:
+                inp.update(pose0=ko["pose0"], obs=obs, bod=bod)
+            if prog.cache:                                    # the yaw frame of the cached factorization
+                inp["Rz"] = Rz
+            prog.fill(share=share, **inp)
+            aux = prog.step(NIT)
+        if python_path:                                       # the reference path: the same tick around the call
+            mkw = _tick_inputs(legs, sim, q_all, qd_all, bias, R, sched, stance, swing_q, f_nom, h_state.get("h"), NH,
+                               DTH, dt, prev, bias_st, C, cvec if cvec is not None else sim.contacts())
+            CA.solve(np.concatenate([tw[0:3], w_w]), vd, wd, Gs_seq, f_nom, Q_trk, m_tot, I_W, DTH, NH, 0.005, MU, mg,
+                     iters=NIT, state=h_state, shift=dt/DTH, tol=TOL, keepout=ko,
+                     cache=dict(Rz=Rz, I_body=I_BODY) if ko is None else None, **mkw)
+            tau = h_state["h"]["tau"].reshape(12).copy()      # the optimization's own output
+        elif obs is not None:                                 # the plan's pose, rows and multipliers, for the log
+            h_state["h"] = dict(xp=aux["xp"], on=aux["on"], lamc=aux["lamc"])
+        if compiled:
+            tau = aux["tau"].reshape(12).copy()
         sim.step(tau)
         for k, v in (("roll", rpy[0]), ("pitch", rpy[1]), ("yaw", rpy[2])):
             log[k].append(np.degrees(v))
@@ -374,7 +526,7 @@ def run(sim, legs, mode="stand", seconds=10.0, vx=0.0, wz=0.0, push=0.0, vy=0.0,
         turn = f" | turn {L['yaw'][-1] - L['yaw'][0]:+.0f} deg" if wz else ""
         keep = (f" | clearance min {100*L['clear'].min():+.1f} cm | obstacle contacts {int((L['hits'] > 0).sum())} ticks"
                 if obs is not None else "")
-        print(f"  {mode} ({body}) | tilt max {tilt:.1f} deg | z {L['z'][-1]:.3f}{turn}{keep} | "
+        print(f"  {mode} | tilt max {tilt:.1f} deg | z {L['z'][-1]:.3f}{turn}{keep} | "
               f"{nst/(time.time() - t0):.0f} steps/s | {'UP' if up else 'FELL'}")
     return L, up
 
@@ -385,7 +537,6 @@ if __name__ == "__main__":
     obstacles = [tuple(float(v) for v in o.split(",")) for o in env("OBST", "").split(";") if o.strip()] or None
     sim = TorqueSim(control_dt=0.005, obstacles=obstacles)
     run(sim, legs, env("MODE", "trot"), float(env("SECONDS", "6")), vx=float(env("VX", "0")),
-        wz=float(env("WZ", "0")), push=float(env("PUSH", "0")), vy=float(env("VY", "0")),
-        iters=int(env("ITERS", "30")), body=env("BODY", "dhmpc"), gait_T=float(env("GAIT_T", "0.10")),
-        obstacles=obstacles, steer=env("STEER", "1") != "0")
+        wz=float(env("WZ", "0")), vy=float(env("VY", "0")), gait_T=float(env("GAIT_T", "0.10")), obstacles=obstacles,
+        steer=env("STEER", "1") != "0")
     sim.hold()

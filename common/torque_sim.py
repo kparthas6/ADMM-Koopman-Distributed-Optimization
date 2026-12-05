@@ -1,3 +1,6 @@
+"""The Go1 in MuJoCo (model/scene_flat.xml), torque-controlled: 1 ms physics, the controller's torque held for its
+5 ms tick; optional obstacles (solid world geoms) and terrain boxes; state queries in the controller's leg order (FR,
+FL, RR, RL); an optional viewer (VIEW=1)."""
 import os, sys, time
 import numpy as np
 import mujoco
@@ -7,7 +10,7 @@ _SCENE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "model",
 
 
 class TorqueSim:
-    def __init__(self, control_dt=0.005, sim_dt=0.001, view=None, key_callback=None, obstacles=None, terrain=None):
+    def __init__(self, control_dt=0.005, sim_dt=0.001, view=None, obstacles=None, terrain=None):
         """obstacles: optional (x, y, r) vertical cylinders (0.5 m tall) and (x, y, z, r) spheres added to
         the scene as solid world geoms. terrain: optional (x, y, hx, hy, h) boxes on the floor (centre, half
         sizes, height), ground like the floor."""
@@ -57,7 +60,7 @@ class TorqueSim:
                 try:
                     import atexit, mujoco.viewer as mjv
                     mujoco.mj_forward(self.m, self.d)
-                    self._viewer = mjv.launch_passive(self.m, self.d, key_callback=key_callback)
+                    self._viewer = mjv.launch_passive(self.m, self.d)
                     atexit.register(self.close)
                 except BaseException as e:
                     print(f"[viewer] could not open a window ({e}); running headless.")
@@ -89,6 +92,22 @@ class TorqueSim:
     def bias_torque(self):
         """Gravity + Coriolis torque at the joints (mj_forward must be current)."""
         return self.d.qfrc_bias[self.vadr].copy()
+
+    def passive_torque(self):
+        """Passive joint torque at the leg joints (the joints' damping and springs, qfrc_passive; mj_forward must be
+        current). A motor holding a force against it adds -passive_torque()."""
+        return self.d.qfrc_passive[self.vadr].copy()
+
+    def base_leg_inertia(self):
+        """The floating base's rows of the joint-space inertia matrix at the leg joints, M_bj (6, 12), ordered like
+        leg_state: the generalized force the legs' joint accelerations put on the base is -M_bj qdd (base
+        coordinates: world linear, body angular; mj_forward must be current)."""
+        M = np.zeros((self.m.nv, self.m.nv))
+        try:
+            mujoco.mj_fullM(self.m, self.d, M)                      # newer MuJoCo: (m, d, dst)
+        except TypeError:
+            mujoco.mj_fullM(self.m, M, self.d.qM)                   # older: (m, dst, qM)
+        return M[:6][:, self.vadr].copy()
 
     def foot_pos_world(self):
         return np.array([self.d.geom_xpos[g].copy() for g in self.foot_gids])

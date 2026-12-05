@@ -1,4 +1,5 @@
-# exact versions the committed results were produced with (Python 3.13.16, Linux x86_64)
+# the exact versions the results were produced with (Python 3.13.18, Linux x86_64; the original one-layer
+# repository's recorded runs, which the rebuild reproduces bit for bit, used the same versions on Python 3.13.16)
 mujoco==3.15.0
 jax==0.11.2
 jaxlib==0.11.2

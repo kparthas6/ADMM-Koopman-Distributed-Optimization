@@ -1,3 +1,4 @@
+"""The Go1 leg's kinematics: forward kinematics of the foot in the trunk frame and its Jacobian."""
 import numpy as np
 
 HOME_LEG = np.array([0.0, 0.9, -1.8])

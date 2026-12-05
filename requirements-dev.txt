@@ -1,4 +1,4 @@
 -r requirements.txt
 pytest>=8
 matplotlib>=3.8
-pillow>=10        # experiments/record_video.py (also needs ffmpeg and an offscreen OpenGL context)
+pillow>=10        # experiments/record_video.py (also needs ffmpeg and an offscreen OpenGL context: MUJOCO_GL=osmesa or egl)

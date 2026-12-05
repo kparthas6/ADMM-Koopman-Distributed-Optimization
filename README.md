@@ -1,479 +1,428 @@
-# Go1 torque-native locomotion: consensus-ADMM contact forces + Koopman legs
+# ADMM-Koopman-Quadruped: one optimization per tick for a torque-controlled Go1
 
-A torque-controlled Unitree Go1 in MuJoCo. Every 5 ms the stance legs agree on their contact
-forces by consensus ADMM (layer 1), and each leg turns its share into joint torques (layer 2):
-the Jacobian transpose in stance, a learned Koopman-operator MPC in swing. There is no planner,
-no whole-body controller and no joint PD in the loop, and the total push and twist on the trunk
-is never a target: it is whatever the agreed foot forces add up to. The same two layers on a
-humanoid (Unitree H1, six sole points as the contributors) are a separate repository,
-ADMM-Koopman-Humanoid, whose layer-1 files are this repository's `controller/dist_horizon.py` and
-`controller/dist_wrench.py`, byte for byte.
+A Unitree Go1 in MuJoCo, torque-controlled at 200 Hz by a single optimization per tick. It solves one consensus ADMM
+over a 160 ms horizon, together, for:
 
-Every number in this README's tables is generated from the result files in `results/` by
-`experiments/go1_tables.py`, and `tests/test_readme_tables.py` fails if the README and the results
-disagree. How to regenerate them is under Reproducing the results.
+- the stance feet's contact forces, within their friction pyramids and their legs' torque limits;
+- each swing leg's torque plan, on its learned Koopman model;
+- the trunk's tracking, with the swinging legs' reaction on the trunk coupling them.
 
-## How it works
+Its output is all twelve joint torques: no separate planner, whole-body controller or joint PD. With obstacles,
+keep-out rows on the trunk's predicted pose join the same optimization, and a steering rule bends the walking direction
+around them. The whole tick is one compiled XLA program.
 
-**Layer 1, foot forces** (`controller/dist_horizon.py`, body `dhmpc`, the default). Each tick looks
-160 ms ahead in 8 steps of 20 ms. The gait clock says which feet are down at each step, and feet
-due to land are predicted to advance with the command until their touchdown. The forces for every
-(foot, step) solve
+The method, as the code solves it, is in [MATH.md](MATH.md).
 
-```
-min   sum_k 1/2 ||x_k - x_ref||^2_Q  +  lam/2 sum_{i,k} ||f_ik - f_nom||^2
-s.t.  |f_x|, |f_y| <= 0.7 f_z,   0 <= f_z <= m g,   f_ik = 0 while foot i is in the air
-```
+## This version: rebuilt, cleaned up and re-tested
 
-where x_k is the trunk's linear and angular velocity predicted by single-rigid-body dynamics
-(world frame), Q = diag(400, 400, 400, 30, 30, 15), lam = 0.005 and f_nom = (0, 0, mg/4). Height,
-attitude and heading enter through x_ref: the commanded velocity plus a pull back to 27 cm, to
-level, and to the integrated turn command.
+The original one-layer repository was lost with a cloud workspace. This version is rebuilt from what survived:
 
-ADMM splits the problem into one tiny subproblem per (foot, step), each solved exactly by
-checking the 19 active-set cases of its friction pyramid, plus one 6N x 6N linear solve for the
-correction the feet share at each step, plus scaled duals that price the mismatch. Every iterate
-is feasible and the fixed point is the exact optimum. The controller runs 8 iterations per tick,
-starting from the previous tick's solution aligned by contact pattern, and applies the first
-step's forces. The `dist` body (`controller/dist_wrench.py`) is the same negotiation for the current
-instant only.
+- **The controller is the original's, recovered exactly.** `controller/` and `common/` come from the copy embedded in
+  the GPU-SLS benchmark (its Go2 constants reversed), plus the original's last change, which that copy predates: the
+  predicted plan is the rollout of the sum of the agents' wrench copies. Recovered, and again after the cleanup below,
+  it reproduced the original's recorded runs to the last digit, all 18 of them:
+  - six runs: trot 0.3 m/s; trot 0.4 m/s at T 0.30; flying trot; turn; head-on cylinder; wall;
+  - three configurations each: the controller, without coupling, the Python reference path.
 
-**Layer 2, torques** (`controller/koopman_admm.py`). Stance: tau = bias - J^T R^T f. Swing: a
-Raibert foothold from the measured speed with a 6 cm clearance arc, inverse kinematics, then a
-6-step MPC per leg (qpax, float32, motor limits 23.7 / 23.7 / 35.55 N m) on a learned lifted
-model z+ = A z + B tau with 17 features z = [q, qd, sin q, cos q, sin(q2+q3), cos(q2+q3), qd^2].
-A and B are fit by ridge regression on 9,000 transitions of randomized, torque-excited swing
-motion with the trunk pinned in the air.
+  It also reproduced the original README's obstacle table, all 21 runs, to the digits it printed.
+- **The cleanup** (`controller/`, every change an exact text edit):
+  - six study switches that were always on are removed with their off branches (damping feedforward, per-step swing
+    references, rate reference, arc shape, contact gating, free-leg-only coupling), in the Python path and the
+    compiled tick;
+  - the "shadow" mode is gone, and the run loop's push and stop hooks (disturbances are applied by the experiment
+    harness);
+  - duplicated docstrings are trimmed.
+- **The factorization cache replaces the per-tick rebuild.** The original built the shared step's factorization every
+  tick. This controller takes it from a cache (below) on every tick without keep-out rows, as the Go2 benchmarks ran
+  it. It is the same equation, so the results move only by round-off:
+  - the 18 recorded runs are within 2.1·10⁻¹⁰ of the original's, and within 5.2·10⁻¹⁰ since the swing feet's
+    settings became inputs of the compiled tick (below), run with the original's settings
+    (`tests/test_closed_loop.py::test_reproduces_the_original` checks 10⁻⁹ with the versions in
+    `requirements-lock.txt`);
+  - with the original's swing feet and gait timing, 20 of the 21 obstacle runs are the same as the original's table
+    to the digits printed. The exception is under Obstacles.
+- **Swing feet and gait timing, fixed for speed and pushes.** The swing feet now land on the ground plane under them,
+  reach their footholds by 85% of the swing, and the gait steps faster when the trunk's velocity departs from the
+  command (MATH.md, "The gait and the swing feet"). The original's settings remain run() arguments
+  (`touchdown="home", land=1, t_adapt=0`), which the reproduction test uses. Results under "Speed and push limits":
+  higher speed and push limits, at a cost of 5 to 6 % of walking speed at the 0.30 s half-period; rough ground is
+  held as often as before (within one layout of 40).
+- **A bug in the test reference, fixed.** The joint QP that checks the ADMM (`experiments/reference_qp.py`) counted
+  the swing legs' free response twice in the keep-out rows. It showed only where a row binds while legs swing (the
+  wall ticks in this run), as a 10⁻³ gap the ADMM never closed; the ADMM itself was right. Fixed, and
+  `tests/test_joint_qp.py` now asserts its wall tick has a binding row and swinging legs.
+- **Rewritten:** the experiments, tests, figures, videos, this README and MATH.md. Their earlier versions could not be
+  recovered, so they are new code, leaner than before (one shared harness, one script per result).
 
-## Files
+## How it works, in brief
 
-```
-model/scene_flat.xml        scene the simulator loads (floor + robot)
-model/go1.xml               Unitree Go1 with torque motors
-model/assets/               the five meshes go1.xml loads
-model/LICENSE               license of the Go1 model and meshes (BSD-3-Clause, Unitree Robotics)
-common/torque_sim.py        MuJoCo wrapper: joint torques in, state out, optional viewer, obstacles, terrain
-common/leg_kinematics.py    leg forward kinematics and Jacobian
-controller/koopman_admm.py  Koopman legs, operator fitting, run() closed loop, command line
-controller/dist_horizon.py  layer 1, horizon form (dhmpc, the default)
-controller/dist_wrench.py   layer 1, instantaneous form (dist) and the exact per-leg force solver
-controller/jumps.py         jumping: crouch, push, flight and landing on top of layer 1
-MATH.md                     the formulation: costs, constraints, keep-out, ADMM, steering, Koopman legs
-tests/                      pytest: keep-out against a dense QP, steering, obstacle geoms (fast);
-                            closed-loop runs (--runslow); README tables against results/
-experiments/                every result in this README, its tables and figures (Reproducing the results)
-results/                    the result files the README's tables are generated from (JSON)
-docs/figures/               figures made from results/ (plot_results.py, go1_plot_summary.py), with CSVs
-```
+- **The tick.** Every 5 ms (`controller/koopman_admm.py` run()), the gait clock and the sensed contacts fix which feet
+  are down at each of N = 8 horizon steps of 20 ms. The ADMM (`controller/consensus_admm.py`) then runs 8 iterations
+  from the last tick's solution. Its agents are the subproblems sharing the trunk's net wrench, and each is solved
+  exactly:
+  - one per stance foot and step: the force in its friction pyramid, by active-set enumeration;
+  - one per swing leg: its torque plan in its torque box.
 
-`model/`, `common/` and `controller/` must stay side by side: the code finds the model and the
-shared modules by relative path. The first run fits the leg operators once, deterministically,
-and caches them in `controller/leg_ops.npz`.
+  The shared step is one linear solve.
+- **The fixed point** is the joint QP's optimum (checked to about 10⁻¹², below).
+- **Keep-out rows** keep the trunk's three body spheres off the obstacles, on its predicted pose, linearized and
+  tightened by a GPU-SLS-style tube.
+- **The cache.** The shared step's matrix depends, in the trunk's yaw frame, only on how many agents share each step,
+  so its factorization is cached per pattern and reused. Ticks with keep-out rows, which change the matrix, build it.
 
-## Setup
+## Results
 
-```
-pip install -r requirements.txt
-pip install -r requirements-dev.txt     # tests and experiments: pytest, matplotlib, pillow
-pip install -r requirements-lock.txt    # the exact versions the results were produced with
-```
+All numbers below are generated from `results/*.json` by `experiments/tables.py` (`tests/test_readme_tables.py` keeps
+them in sync), produced by `experiments/run_all.sh` on one host in one session (`results/logs/boot_id.txt`).
 
-The results in this README were produced with:
+### Walking
+
+<!-- table:go1_runs -->
+| Run | Outcome | Speed (m/s) | Turn | Peak tilt | Controller per tick, mean / p99 | Compiled call, mean |
+|---|---|---|---|---|---|---|
+| Stand, 4 s | up | 0.000 | - | 0.34° | 1.13 / 1.87 ms | 0.74 ms |
+| Trot 0.2 m/s, 4 s | up | 0.159 | - | 0.59° | 1.32 / 1.85 ms | 0.83 ms |
+| Trot 0.3 m/s, 4 s | up | 0.246 | - | 0.73° | 1.29 / 3.06 ms | 0.82 ms |
+| Trot 0.30 m/s, T = 0.25 s, 6 s | up | 0.263 | - | 0.62° | 1.27 / 1.86 ms | 0.82 ms |
+| Trot 0.35 m/s, T = 0.30 s, 6 s | up | 0.313 | - | 0.69° | 1.31 / 1.79 ms | 0.84 ms |
+| Trot 0.40 m/s, T = 0.30 s, 10 s | up | 0.362 | - | 0.83° | 1.24 / 1.79 ms | 0.79 ms |
+| Flying trot 0.45 m/s, T = 0.30 s, duty 0.8, 10 s | up | 0.416 | - | 1.17° | 1.31 / 2.28 ms | 0.84 ms |
+| Turn 0.3 rad/s, 12 s | up | 0.011 | 100% of the command | 0.38° | 1.45 / 1.89 ms | 0.93 ms |
+| Strafe 0.2 m/s, 4 s | up | 0.154 | - | 0.73° | 1.18 / 1.75 ms | 0.75 ms |
+<!-- /table:go1_runs -->
 
 <!-- table:go1_meta -->
 | Python | mujoco | jax | qpax | numpy | CPU | operator fit | fresh fit equals the operators used |
 |---|---|---|---|---|---|---|---|
-| 3.13.16 | 3.15.0 | 0.11.2 | 0.1.4 | 2.5.4 | Intel(R) Xeon(R) Processor @ 2.10GHz | 5.6 s | yes |
+| 3.13.18 | 3.15.0 | 0.11.2 | 0.1.4 | 2.5.4 | Intel(R) Xeon(R) Processor @ 2.10GHz | 7.3 s | yes |
 <!-- /table:go1_meta -->
 
-## Running
+- All nine runs stay upright, with a peak tilt of 1.2° at most. The speed is the displacement over the whole run, the
+  start from standing included, so it sits below the command. The turn turns the commanded 206° in 12 s.
+- The controller takes 1.1 to 1.5 ms per 5 ms tick on average, on one core, and 3.1 ms at the 99th percentile at most.
+  Its compiled call is 0.7 to 0.9 ms of that; the rest is Python around it (MuJoCo state queries, the gait clock, the
+  references).
+- The same runs differ by up to 0.18 ms, either way, in the timing table below, measured minutes earlier on the same
+  core: that is how much the timings vary between runs on this host.
 
-From `controller/`:
+![](docs/figures/go1_01_speed_and_tilt.png)
 
-```
-python koopman_admm.py                            # trot in place for 6 s, horizon body
-VX=0.3 SECONDS=10 VIEW=1 python koopman_admm.py   # walk, in the viewer
-VX=0.4 GAIT_T=0.30 python koopman_admm.py         # long strides
-MODE=stand BODY=dist python koopman_admm.py
-```
+### Obstacles
 
-## Commands
-
-### What a command is
-
-The robot is driven by three velocity commands: `vx` and `vy` (m/s), forward and leftward in
-the robot's current heading frame, and `wz` (rad/s), the yaw rate, positive counterclockwise.
-Every tick the forward and lateral commands are rotated into world axes with the measured
-heading. The turn command is not tracked as a rate: it is integrated into a heading reference,
-and the controller tracks that heading with integral action, so rotation lost to slip is made
-up. Height (27 cm) and a level trunk are held automatically and are not commands. Velocity
-commands are meant for `trot`; in `stand` all four feet stay planted. In the swing footholds,
-stride length follows the measured forward speed, lateral stride the commanded `vy`, and `wz`
-rotates the footholds.
-
-Commands are constants or functions of time, given either as environment variables to
-`koopman_admm.py` or as keyword arguments to `run()` from Python.
-
-### Command line: `koopman_admm.py`
-
-| Variable | Meaning | Default |
-|---|---|---|
-| `MODE` | `stand` or `trot` | `trot` |
-| `BODY` | `dhmpc` (horizon) or `dist` (instantaneous) | `dhmpc` |
-| `VX`, `VY` | forward and leftward speed (m/s) | 0 |
-| `WZ` | yaw rate (rad/s) | 0 |
-| `SECONDS` | run length (s) | 6 |
-| `GAIT_T` | trot half-period (s): each diagonal pair stands for `GAIT_T` | 0.10 |
-| `PUSH` | shove on the trunk (N): world-frame force (PUSH, PUSH/2, 0) from t = 1.00 to 1.15 s | 0 |
-| `ITERS` | ADMM iterations per tick for `dist` | 30 |
-| `VIEW`, `VIEW_SPEED` | `VIEW=1` opens the viewer; `VIEW_SPEED` scales playback | off, 1.0 |
-| `OBST` | obstacles, `;`-separated: `x,y,r` a vertical cylinder, `x,y,z,r` a sphere (m), added to the scene and kept out (see Obstacles) | none |
-| `STEER` | `STEER=0` keeps the obstacles out without steering around them | 1 |
-
-The flight phase, contact gating and the capture gain are set from Python.
-
-### Python: `run()`
-
-```python
-import koopman_admm as KA                     # from controller/; puts ../common on the path
-from torque_sim import TorqueSim
-legs = KA.learn_operators()
-log, upright = KA.run(TorqueSim(), legs, "trot", seconds=5, vx=0.3)
-```
-
-For time-varying commands pass functions of t, the time in seconds since the controller
-started; they are evaluated every tick:
-
-```python
-vx = lambda t: min(0.1*t, 0.3) if t < 8 else 0.0   # ramp to 0.3 m/s over 3 s, stop at 8 s
-wz = lambda t: 0.3 if 4 <= t < 6 else 0.0          # turn for 2 s
-log, upright = KA.run(TorqueSim(), legs, "trot", seconds=10, vx=vx, wz=wz)
-```
-
-For live input, have the functions read a shared value. The viewer calls `key_callback` with
-the GLFW key code of every key press:
-
-```python
-cmd = {"vx": 0.0}
-def on_key(code):                                  # 265 = Up, 264 = Down
-    if code in (265, 264):
-        cmd["vx"] = min(max(cmd["vx"] + (0.05 if code == 265 else -0.05), -0.20), 0.45)
-sim = TorqueSim(view=True, key_callback=on_key)    # needs a display
-KA.run(sim, legs, "trot", seconds=600, vx=lambda t: cmd["vx"])
-```
-
-| Keyword | Meaning | Default |
-|---|---|---|
-| `mode` | `"stand"` or `"trot"` | `"stand"` |
-| `seconds` | run length (s) | 10 |
-| `vx`, `vy`, `wz` | commands: numbers or functions of t | 0 |
-| `body` | `"dhmpc"` or `"dist"` | `"dhmpc"` |
-| `gait_T` | trot half-period (s); stride length scales with it | 0.10 |
-| `duty` | stance fraction of each half-period; below 1 adds a flight phase | 1.0 |
-| `contact_gate` | force only to feet in sensed contact; late feet reach down, early feet join | False |
-| `k_cap` | foothold capture gain; 0 disables capture | 0.10 |
-| `push` | shove (N), as `PUSH` | 0 |
-| `iters` | ADMM iterations per tick for `dist` | 30 |
-| `stop` | function polled every tick; returning True ends the run | None |
-| `verbose` | print a one-line summary | True |
-| `obstacles` | list of `(x, y, r)` cylinders and `(x, y, z, r)` spheres to keep out (dhmpc only) | None |
-| `steer` | bend the walking direction around the obstacles | True |
-
-Horizon settings live in `KA.DHMPC_CFG = {"N": 8, "dt": 0.020, "iters": 8, "tol": 0.0}`: steps,
-step length (s), ADMM iterations per tick, and an early-stop tolerance (`tol > 0` ends a tick's
-iterations once no part of the iterate moves more than `tol`). The returned log holds, per tick,
-roll, pitch and yaw (deg), height `z` (m), yaw rate `wz` (rad/s), world-frame x velocity `vx`
-(m/s) and the full `qpos`; `upright` is False if the trunk dropped below 12 cm.
-
-### What the commands reach
-
-At the default half-period the trot takes short steps and realizes part of the forward command;
-for speed, lengthen the period (`GAIT_T`), and `duty` below 1 adds a flight phase. What each command
-reached is in the Results table.
-
-## Obstacles
-
-```
-OBST="1.2,0,0.15" VX=0.3 GAIT_T=0.25 SECONDS=9 VIEW=1 python koopman_admm.py
-```
-
-```python
-obst = [(1.2, 0.0, 0.15), (2.0, 0.4, 0.32, 0.18)]       # a cylinder and a sphere at trunk height
-log, upright = KA.run(TorqueSim(obstacles=obst), legs, "trot", seconds=9, vx=0.3, gait_T=0.25, obstacles=obst)
-```
-
-`TorqueSim(obstacles=...)` adds the obstacles as solid geoms; `run(obstacles=...)` keeps them out.
-The trunk is covered by three body spheres (`KA.KEEPOUT_CFG["bodies"]`, radius 17 cm, at the trunk
-origin and 19 cm ahead of and behind it), and every step k of the dhmpc horizon gets, per obstacle
-and body sphere, the constraint
-
-```
-r_obs + r_b - || p_k + R_k b - c || + h_k <= 0          (cylinders: xy distance only)
-```
-
-the circle keep-out of GPU-SLS (Fang and Chou, arXiv 2604.07644). To carry it, the horizon also
-predicts trunk position and attitude, p_{k+1} = p_k + dt (v_k + v_{k+1})/2, exact for the
-piecewise-constant wrench. Each constraint is linearized at the previous tick's predicted pose,
-so it is the tangent half-space, which is inside the safe set whatever the linearization point (for
-the body-sphere centres; the rotation of the spheres with roll and pitch is linearized about level,
-and the 2 cm margin covers the rest). The heading is held at its predicted value in the rows: given
-the heading as a free variable, the plan turned the trunk to creep closer to a wall it was held at
-and fell.
-
-h_k is the GPU-SLS tightening (`get_betas`, `get_constraint_tightenings`): the sum over steps of
-the 2-norm of the row's response to a per-step wrench disturbance of 20 N and 3 N m, for the
-open-loop response, since only the first step's forces are applied before the next solve; 2 cm
-is added on top.
-
-In the ADMM each linearized row gets a scalar copy, updated in the same block as the per-foot
-force solves, so it stays two-block ADMM with the same fixed point as the constrained QP; the shared
-solve becomes `((QW + C' Rc C) Nk + rho I) d = (QW + C' Rc C) A + qW + C' Rc (nu - y_r)`, y_r the
-over-relaxed row copies (MATH.md). Forces stay
-inside the friction pyramid at every iterate; the keep-out holds at convergence, and the rows are
-soft (exact penalty) so the solve stays defined if one cannot be met. Rows more than 30 cm clear of
-their tube, and the step-0 rows, which this tick's forces can move by only dt^2/2m (1.6 mm per 100 N),
-are left out. Without obstacles the
-controller is bit-for-bit unchanged.
-
-The rows only keep the trunk out; on their own they stop the robot at the obstacle or slide it
-sideways, and the slide can tip it over (rows only, below). Steering bends the
-commanded walking direction: of 49 headings within 69 degrees of the command, it takes the closest
-one (with hysteresis) along which the trunk, its body axis set by the commanded walking direction
-and swept 0.8 m along the heading, clears every obstacle by 6 cm, turning at up to 0.8 rad/s; with
-no heading clear it takes the least-blocked one. It is a reference shaper, not a planner: a dead end
-still traps it, and the rows then hold the robot in front of the obstacle.
-
-Results (`experiments/scenarios.py`; trot, gait_T 0.25 unless the title says otherwise; clearance is
-the smallest body-sphere surface distance, contact counts ticks with any robot geom touching an
-obstacle):
-
-<!-- table:go1_scenarios -->
-| Scenario | rows + steering | rows only | no keep-out |
+<!-- table:obstacles -->
+| Scenario | not given the obstacles | keep-out rows | rows + steering |
 |---|---|---|---|
-| Cylinder head-on, 0.3 m/s | up, no contact, clearance 5.8 cm, ended at x 2.51 m | up, no contact, clearance 3.1 cm, ended at x 1.98 m | up, 1120 contact ticks, clearance -8.3 cm, ended at x 0.77 m |
-| Cylinder head-on, 0.4 m/s, gait_T 0.30 | up, no contact, clearance 6.4 cm, ended at x 3.19 m | fell, no contact, clearance 3.6 cm, ended at x 0.55 m | fell, 444 contact ticks, clearance -8.2 cm, ended at x 0.87 m |
-| Sphere at trunk height | up, no contact, clearance 5.7 cm, ended at x 2.47 m | up, no contact, clearance 3.3 cm, ended at x 2.01 m | up, 1169 contact ticks, clearance -7.8 cm, ended at x 0.74 m |
-| 50 cm gap | up, no contact, clearance 7.3 cm, ended at x 2.62 m | up, no contact, clearance 4.5 cm, ended at x 2.65 m | up, no contact, clearance 4.3 cm, ended at x 2.64 m |
-| 8-cylinder wall | up, no contact, clearance 5.3 cm, ended at x 2.61 m | up, no contact, clearance 3.4 cm, ended at x 0.67 m | up, 1667 contact ticks, clearance -6.9 cm, ended at x 0.80 m |
-| Three staggered cylinders | up, no contact, clearance 5.6 cm, ended at x 4.02 m | up, no contact, clearance 3.1 cm, ended at x 3.59 m | up, 1994 contact ticks, clearance -6.8 cm, ended at x 0.68 m |
-| Diagonal walk (vy 0.2) past a cylinder | up, no contact, clearance 5.0 cm, ended at x 1.94 m | up, no contact, clearance 3.0 cm, ended at x 2.45 m | up, 417 contact ticks, clearance -4.5 cm, ended at x 1.49 m |
+| Cylinder head-on, 0.3 m/s | up, 1179 contact ticks, clearance -7.6 cm, ended at x 0.77 m | up, no contact, clearance +3.9 cm, ended at x 1.85 m | up, no contact, clearance +6.5 cm, ended at x 2.30 m |
+| Cylinder head-on, 0.4 m/s, gait_T 0.30 | up, 70 contact ticks, clearance -6.8 cm, ended at x 2.68 m | up, no contact, clearance +3.8 cm, ended at x 2.66 m | up, no contact, clearance +3.8 cm, ended at x 2.78 m |
+| Sphere at trunk height | up, 1186 contact ticks, clearance -7.3 cm, ended at x 0.75 m | up, no contact, clearance +3.9 cm, ended at x 2.02 m | up, no contact, clearance +6.1 cm, ended at x 2.27 m |
+| 50 cm gap | up, no contact, clearance +2.0 cm, ended at x 2.37 m | up, no contact, clearance +3.9 cm, ended at x 2.35 m | up, no contact, clearance +6.3 cm, ended at x 2.34 m |
+| 8-cylinder wall | up, 1767 contact ticks, clearance -7.4 cm, ended at x 0.78 m | up, no contact, clearance +4.2 cm, ended at x 0.68 m | up, no contact, clearance +6.2 cm, ended at x 2.36 m |
+| Three staggered cylinders | up, 371 contact ticks, clearance -6.7 cm, ended at x 2.97 m | up, no contact, clearance +3.8 cm, ended at x 3.49 m | up, no contact, clearance +5.6 cm, ended at x 3.62 m |
+| Diagonal walk (vy 0.2) past a cylinder | up, no contact, clearance +3.2 cm, ended at x 2.12 m | up, no contact, clearance +8.5 cm, ended at x 2.10 m | up, no contact, clearance +4.8 cm, ended at x 1.72 m |
 
-Largest keep-out multiplier in these runs: 3.91e+04; most rows active at once: 44.
-<!-- /table:go1_scenarios -->
+Clearance: the smallest surface distance between the trunk's three body spheres and the obstacles. Largest keep-out multiplier in these runs: 3.31e+04; most rows active at once: 49.
+<!-- /table:obstacles -->
 
-Layer-1 solve time with the keep-out (`experiments/bench_solve.py`, the same 60 captured solver calls
-at the wall, each timed 15 times, median per call):
+- **Not given the obstacles**, the controller walks into the cylinder at 0.3 m/s, the sphere and the wall, and stays
+  pressed against them, the trunk overlapping them by up to 7.6 cm. At 0.4 m/s it scrapes past the cylinder
+  (70 contact ticks) and walks on, and it scrapes along the staggered cylinders (371 contact ticks). The 50 cm gap and
+  the diagonal walk it passes without contact (2.0 and 3.2 cm clear).
+- **Keep-out rows alone** keep every course contact-free, at least 3.8 cm clear. At the wall there is no way through
+  straight ahead, so the rows stop the robot in front of it (x 0.68 m), upright.
+- **With the steering rule** as well, it passes every course, 3.8 to 6.5 cm clear.
+- The largest keep-out multiplier, 3.3·10⁴, stays well under the exact penalty's cap of 10⁵. No row reached the cap,
+  where the penalty would trade clearance for cost.
 
-<!-- table:go1_bench -->
-| Layer-1 solve on 60 captured wall ticks | median | relative to no obstacles |
-|---|---|---|
-| current code, no obstacles | 1.028 ms | +0% |
-| current code, 1 obstacle (3 rows/step) | 1.149 ms | +12% |
-| current code, 8 obstacles (24 rows/step) | 1.283 ms | +25% |
+With the original's swing feet and gait timing (`obstacles.py --original-feet`):
 
-Active keep-out rows at the wall (median over those ticks): 42.
-<!-- /table:go1_bench -->
-
-![Trunk paths in the obstacle scenarios](docs/figures/01_paths_top_down.png)
-
-`docs/figures/` also holds the clearance over time (`02`), the controller's internals in the head-on
-run (`03`: heading offset, active rows, row multipliers, planned against realized clearance), the ADMM
-error against an exact QP solve with the tightening per step (`04`) and the solve-time cost (`05`).
-
-
-## Results
-
-One run each on CPU MuJoCo (1 ms physics, 5 ms control, float64). Tilt is the peak |roll| or |pitch|;
-speed is the trunk's displacement over the run's duration (after run()'s 1 s settle, so the gait's
-startup is included); turn is the yaw reached over the yaw commanded. A run counts as upright if the
-trunk stays above 12 cm and the tilt below 45 degrees (`experiments/go1_results.py`).
-
-<!-- table:go1_results -->
-| Motion | Command | dist | dhmpc |
+<!-- table:obstacles_original -->
+| Scenario | not given the obstacles | keep-out rows | rows + steering |
 |---|---|---|---|
-| Stand, 4 s |  | 0.35° | 0.34° |
-| Trot, 4 s | 0.2 m/s | 0.15 m/s @ 2.16° | 0.14 m/s @ 0.68° |
-| Trot, 4 s | 0.3 m/s | 0.25 m/s @ 3.18° | 0.22 m/s @ 0.95° |
-| Trot, T = 0.25 s, 6 s | 0.30 m/s | 0.28 m/s @ 2.63° | 0.29 m/s @ 1.43° |
-| Trot, T = 0.30 s, 6 s | 0.35 m/s | 0.36 m/s @ 5.13° | 0.36 m/s @ 1.62° |
-| Trot, T = 0.30 s, 10 s | 0.40 m/s | fell (tilt 132°, ended at 8.35 s) | 0.44 m/s @ 2.05° |
-| Flying trot, T = 0.30 s, duty 0.8, 10 s | 0.45 m/s | fell (tilt 46°, ended at 10.00 s) | 0.44 m/s @ 3.12° |
-| Turn, 12 s | 0.3 rad/s | 100% of the turn @ 0.97° | 100% of the turn @ 0.34° |
-| Strafe, 4 s | 0.2 m/s | 0.12 m/s @ 2.33° | 0.11 m/s @ 0.70° |
-<!-- /table:go1_results -->
+| Cylinder head-on, 0.3 m/s | up, 1174 contact ticks, clearance -7.6 cm, ended at x 0.77 m | up, no contact, clearance +3.7 cm, ended at x 1.93 m | up, no contact, clearance +6.3 cm, ended at x 2.33 m |
+| Cylinder head-on, 0.4 m/s, gait_T 0.30 | up, 1113 contact ticks, clearance -7.2 cm, ended at x 0.78 m | up, no contact, clearance +3.8 cm, ended at x 2.42 m | up, no contact, clearance +5.0 cm, ended at x 2.92 m |
+| Sphere at trunk height | up, 1203 contact ticks, clearance -7.4 cm, ended at x 0.74 m | up, no contact, clearance +3.7 cm, ended at x 2.07 m | up, no contact, clearance +5.8 cm, ended at x 2.31 m |
+| 50 cm gap | up, no contact, clearance +2.0 cm, ended at x 2.41 m | up, no contact, clearance +4.1 cm, ended at x 2.40 m | up, no contact, clearance +6.4 cm, ended at x 2.39 m |
+| 8-cylinder wall | up, 1756 contact ticks, clearance -7.3 cm, ended at x 0.78 m | up, no contact, clearance +4.3 cm, ended at x 0.68 m | up, no contact, clearance +4.2 cm, ended at x 2.45 m |
+| Three staggered cylinders | up, 731 contact ticks, clearance -7.0 cm, ended at x 2.51 m | up, no contact, clearance +3.8 cm, ended at x 3.56 m | up, no contact, clearance +6.1 cm, ended at x 3.69 m |
+| Diagonal walk (vy 0.2) past a cylinder | up, 79 contact ticks, clearance -3.7 cm, ended at x 2.09 m | up, no contact, clearance +3.6 cm, ended at x 2.16 m | up, no contact, clearance +4.8 cm, ended at x 1.77 m |
+<!-- /table:obstacles_original -->
 
-Per control tick, wall clock on one CPU core (the machine in the Setup table; timings depend on the
-machine): the layer-1 force solve; the whole controller, everything but the physics; and the
-physics, five 1 ms MuJoCo steps and the kinematics update. Real time is 200 ticks/s.
+- **20 of these 21 runs are the original's**, to the digits its README printed. The exception is the staggered
+  cylinders, not given the obstacles: the original recorded 722 contact ticks and an end at x 2.51 m; this table has
+  731 and 2.51 m.
+  - The original built the shared step's factorization every tick. Built that way, the recovered controller gave 722
+    and 2.51 m.
+  - The cache moves the iterates only by round-off (about 10⁻¹⁰), and so do the swing feet's settings as inputs
+    of the compiled tick, but 14 s of the trunk scraping along cylinders amplifies it. The cache-only controller
+    shipped before this change gave 684 and 2.54 m.
 
-<!-- table:go1_timing -->
-| Run | body | layer-1 solve (mean / p99) | controller (mean / p99) | physics (mean) | ticks/s |
+![](docs/figures/01_paths_top_down.png)
+![](docs/figures/02_clearance_vs_time.png)
+![](docs/figures/03_controller_internals.png)
+
+### Perturbations it does not know about
+
+Trot 0.2 m/s for 8 s (`experiments/go1_stress.py`). The controller reads a state estimate on the nominal model, and
+the physics carries the perturbation.
+
+<!-- table:stress -->
+| Case | Upright | Peak tilt | Walked in 8 s | Sideways at the end |
+|---|---|---|---|---|
+| base | 1/1 | 0.59° | +1.28 m | +0.02 m |
+| delay5 | 1/1 | 0.64° | +1.33 m | +0.02 m |
+| delay10 | 1/1 | 1.22° | +1.10 m | +0.03 m |
+| noise1x (3 seeds) | 3/3 | 0.62° | +1.28 m | +0.03 m |
+| noise2x (3 seeds) | 3/3 | 0.65° | +1.28 m | +0.02 m |
+| payload2 | 1/1 | 0.69° | +1.26 m | +0.02 m |
+| payload4 | 1/1 | 0.81° | +1.27 m | +0.03 m |
+| friction04 | 1/1 | 0.59° | +1.28 m | +0.02 m |
+| push80 | 1/1 | 1.63° | +1.39 m | +0.07 m |
+| push120 | 1/1 | 3.38° | +1.45 m | +0.20 m |
+<!-- /table:stress -->
+
+Rough ground (`experiments/go1_rough.py`): 16 flat bumps on the first 1.75 m, 40 random layouts per height, with the
+controller and with the original's swing feet and gait timing on the same layouts.
+
+<!-- table:rough -->
+| Bump height | Swing feet and gait timing | Held (of 40 layouts) | Peak tilt, worst held layout | Walked, mean of the held | Ticks with a foot on a bump |
 |---|---|---|---|---|---|
-| Stand | dhmpc | 1.23 / 1.83 ms | 1.98 / 3.02 ms | 0.23 ms | 452 |
-| Stand | dist | 1.18 / 1.90 ms | 1.70 / 2.71 ms | 0.21 ms | 525 |
-| Trot 0.3 m/s | dhmpc | 1.22 / 2.05 ms | 4.11 / 6.31 ms | 0.24 ms | 230 |
-| Trot 0.3 m/s | dist | 1.26 / 2.38 ms | 3.83 / 6.60 ms | 0.23 ms | 246 |
-| Trot 0.40 m/s, T = 0.30 s | dhmpc | 1.16 / 1.73 ms | 3.93 / 5.75 ms | 0.21 ms | 241 |
-| Trot 0.40 m/s, T = 0.30 s | dist | 1.21 / 1.86 ms | 3.61 / 5.29 ms | 0.24 ms | 260 |
-<!-- /table:go1_timing -->
+| 1 cm | the controller's | 40 | 0.81° | +1.59 m | 51% |
+| 1 cm | the original's | 40 | 0.68° | +1.53 m | 52% |
+| 2 cm | the controller's | 40 | 2.30° | +1.57 m | 46% |
+| 2 cm | the original's | 40 | 3.01° | +1.52 m | 47% |
+| 3 cm | the controller's | 37 (fell: layouts 3, 10, 38) | 9.56° | +1.55 m | 41% |
+| 3 cm | the original's | 38 (fell: layouts 10, 38) | 3.10° | +1.49 m | 42% |
+<!-- /table:rough -->
 
-![Speed and tilt](docs/figures/go1_01_speed_and_tilt.png)
+- **Every perturbed run stays upright and walks on.** The cases include a 10 ms delay (two ticks), a 4 kg payload,
+  friction 0.4 under a controller that assumes 0.7, and a push of 120 N forward and 60 N sideways for 0.15 s. The push
+  costs the most: 3.4° of tilt and 20 cm of sideways drift. None of these cases finds where the controller fails;
+  the limits below do.
+- **On rough ground, both settings hold every layout up to 2 cm bumps.** At 3 cm the controller falls on 3 of 40
+  layouts, the original's settings on 2, both on layouts 10 and 38; that difference is one layout. The controller's
+  worst held run tilts 9.6°, the original's 3.1°.
 
-## Robustness and limits
+![](docs/figures/go1_02_stress.png)
+![](docs/figures/go1_03_rough_ground.png)
 
-Stress tests (`experiments/go1_stress.py`): perturbations the controller does not know about. The
-controller reads a state estimate formed once per tick, the true state plus Gaussian noise on the
-nominal model (no payload), for everything it reads; tilt and distance are measured on the true state.
+### Speed and push limits
 
-<!-- table:go1_stress -->
-| Case (trot 0.2 m/s, 8 s) | dhmpc | dist |
-|---|---|---|
-| Nominal | 0.70° | 2.20° |
-| Actuation delay 5 ms | 0.66° | 2.01° |
-| Actuation delay 10 ms | 3.28° | 1.93° |
-| Noise 1x (3 seeds) | 3 of 3 up, worst 0.80° | 3 of 3 up, worst 2.24° |
-| Noise 2x (3 seeds) | 3 of 3 up, worst 0.92° | 3 of 3 up, worst 2.37° |
-| Payload 2 kg | 0.77° | 2.76° |
-| Floor friction 0.4 (planner keeps 0.7) | 0.70° | 2.20° |
-| Push 80 N | 2.63° | 4.30° |
-<!-- /table:go1_stress -->
+`experiments/limits.py`: forward speed stepped from standstill and ramped over 2 s, and a sideways push for 0.15 s at
+t = 3 s while walking at 0.3 m/s, at the default trot half-period (0.10 s) and the Go2 benchmarks' (0.25 s). The same
+sweeps with the original controller's swing feet and gait timing show what the fix changed.
 
-Rough ground (`experiments/go1_rough.py`): five random layouts of 16 flat boxes, 6 to 14 cm across, on
-the first 1.75 m, unknown to the controller; trot 0.2 m/s for 10 s. Layouts held out of five:
+<!-- table:limits -->
+| Variant | speed step, T 0.10 s | speed ramp, T 0.10 s | push, T 0.10 s | speed step, T 0.25 s | speed ramp, T 0.25 s | push, T 0.25 s |
+|---|---|---|---|---|---|---|
+| controller | 1.25 m/s | 1.25 m/s | 120 N | 1 m/s | 1 m/s | 120 N |
+| original swing feet and gait timing | 1 m/s | 1 m/s | 120 N | 0.5 m/s | 0.5 m/s | 80 N |
 
-<!-- table:go1_rough -->
-| Bumps | dhmpc | dhmpc + gating | dist | dist + gating | feet on bumps |
-|---|---|---|---|---|---|
-| 1 cm | 0 of 5 | 0 of 5 | 3 of 5, worst 36.14° | 0 of 5 | 7 to 42% of ticks |
-| 2 cm | 0 of 5 | 0 of 5 | 2 of 5, worst 38.97° | 0 of 5 | 8 to 49% of ticks |
-| 3 cm | 0 of 5 | 0 of 5 | 3 of 5, worst 33.75° | 0 of 5 | 8 to 48% of ticks |
-<!-- /table:go1_rough -->
+Each cell: the most severe level at which the robot, and at every milder level, stays upright (8 s runs; speed stepped from standstill or ramped over 2 s, 0.5 to 1.5 m/s; a sideways push for 0.15 s at t = 3 s while walking at 0.3 m/s, 80 to 240 N; T the trot half-period).
+<!-- /table:limits -->
 
-Rough ground is the open problem: on these layouts no variant holds all five even at 1 cm, and the runs
-the instantaneous body held reached over 30 degrees of tilt (the table's worst values).
+- **Faster.** At the default half-period (0.10 s) the controller walks a 1.25 m/s command, stepped from standstill
+  or ramped, and makes 1.09 to 1.10 m/s over the last 2 s; the original's settings fall at 1.25 m/s. At the Go2
+  benchmarks' 0.25 s it holds 1.0 m/s, where the original's fell at 0.75 m/s.
+- **Pushes.** At 0.25 s it now stays up after a 120 N sideways push (the original's, 80 N). At 0.10 s both hold
+  120 N.
+- **Where it still fails:** 1.5 m/s at 0.10 s, 1.25 m/s at 0.25 s, and a 160 N push at either.
+- **The cost, at long half-periods.** At T = 0.30 s the walking table's runs are slower than the original's
+  recorded ones (`tests/test_closed_loop.py`): 0.362 against 0.380 m/s for the trot at 0.40 m/s, 0.416 against
+  0.444 m/s for the flying trot (each over the whole run, the start included). At 0.10 s the trot at 0.3 m/s is
+  faster than the original's, 0.246 against 0.239 m/s.
+- **How the settings were chosen.** The gait timing's gain and deadband (κ = 2, e₀ = 0.1 m/s) were picked from a
+  small grid against cases of the Go2 robustness benchmark: its 10 ms delay, 120 and 160 N pushes, and 1.0 m/s speed
+  step and ramp (a gain without the deadband failed its 10 ms delay case). So that benchmark's delay, push and speed
+  margins are not independent of the choice.
 
-## Design notes
+### The swing legs' model: Koopman against analytic
 
-Measured here (`experiments/go1_ablations.py`, one run per entry):
+`experiments/swing_model.py` compares the learned Koopman model with the leg's analytic rigid-body model, under the
+same conditions and in the same interface (MATH.md, "The Koopman legs"). First, open-loop prediction from recorded
+torques:
 
-<!-- table:go1_ablations -->
-| Initial heading 0, 45, 90, 135, 180° | peak tilt at each heading | spread |
-|---|---|---|
-| dhmpc, stand | 0.34°, 0.34°, 0.34°, 0.34°, 0.34° | 0.00° |
-| dhmpc, trot | 0.95°, 0.85°, 0.95°, 0.85°, 0.95° | 0.10° |
-| dist, stand | 0.35°, 0.35°, 0.35°, 0.35°, 0.35° | 0.00° |
-| dist, trot | 3.18°, 2.66°, 3.18°, 2.66°, 3.18° | 0.52° |
-
-| Capture gain | case | body | result |
+<!-- table:swing_prediction -->
+| Data | Model | Joint angle RMS, 1 / 6 / 12 steps (mrad) | Joint rate RMS, 6 steps (rad/s) |
 |---|---|---|---|
-| 0.1 | trot 0.36 m/s, T = 0.30 s, 6 s | dhmpc | 0.38 m/s @ 1.64° |
-| 0.166 | trot 0.36 m/s, T = 0.30 s, 6 s | dhmpc | 0.40 m/s @ 1.84° |
-| 0.1 | strafe 0.15 m/s, 4 s | dhmpc | 0.09 m/s @ 0.53° |
-| 0 | strafe 0.15 m/s, 4 s | dhmpc | 0.10 m/s @ 0.64° |
-| 0.1 | trot 0.36 m/s, T = 0.30 s, 6 s | dist | fell (tilt 51°, ended at 6.00 s) |
-| 0.166 | trot 0.36 m/s, T = 0.30 s, 6 s | dist | fell (tilt 104°, ended at 6.00 s) |
-| 0.1 | strafe 0.15 m/s, 4 s | dist | 0.09 m/s @ 1.81° |
-| 0 | strafe 0.15 m/s, 4 s | dist | fell (tilt 129°, ended at 3.81 s) |
+| Held-out swing motion of the fit's kind (trunk pinned) | koopman | 0.18 / 2.02 / 3.62 | 0.102 |
+| Held-out swing motion of the fit's kind (trunk pinned) | analytic | 0.44 / 6.48 / 17.66 | 0.345 |
+| Swing legs in closed loop: trot03 | koopman | 0.41 / 6.17 / 13.07 | 0.261 |
+| Swing legs in closed loop: trot03 | analytic | 0.35 / 2.51 / 5.81 | 0.279 |
+| Swing legs in closed loop: flying | koopman | 0.29 / 6.44 / 18.29 | 0.342 |
+| Swing legs in closed loop: flying | analytic | 0.13 / 2.58 / 6.60 | 0.132 |
 
-| Horizon (dhmpc, trot T = 0.30 s, 10 s) | command | result |
+Open-loop predictions from the recorded torques (a step is 5 ms; the swing plans look 6 steps ahead), RMS over the windows, joints and legs.
+<!-- /table:swing_prediction -->
+
+Then the controller in closed loop with each model: every walking run, and the speed and push sweeps.
+
+<!-- table:swing_closedloop -->
+| Run | Koopman: outcome, speed, peak tilt | Analytic: outcome, speed, peak tilt |
 |---|---|---|
-| 4 steps, 80 ms | 0.36 m/s | 0.41 m/s @ 1.94° |
-| 8 steps, 160 ms | 0.36 m/s | 0.39 m/s @ 1.80° |
-| 16 steps, 320 ms | 0.36 m/s | 0.29 m/s @ 1.27° |
-| 4 steps, 80 ms | 0.40 m/s | fell (tilt 133°, ended at 6.15 s) |
-| 8 steps, 160 ms | 0.40 m/s | 0.44 m/s @ 2.05° |
-| 16 steps, 320 ms | 0.40 m/s | 0.33 m/s @ 1.28° |
+| Stand, 4 s | up, 0.000 m/s, 0.34° | up, 0.000 m/s, 0.34° |
+| Trot 0.2 m/s, 4 s | up, 0.159 m/s, 0.59° | up, 0.160 m/s, 0.60° |
+| Trot 0.3 m/s, 4 s | up, 0.246 m/s, 0.73° | up, 0.250 m/s, 0.73° |
+| Trot 0.30 m/s, T = 0.25 s, 6 s | up, 0.263 m/s, 0.62° | up, 0.263 m/s, 0.61° |
+| Trot 0.35 m/s, T = 0.30 s, 6 s | up, 0.313 m/s, 0.69° | up, 0.315 m/s, 0.73° |
+| Trot 0.40 m/s, T = 0.30 s, 10 s | up, 0.362 m/s, 0.83° | up, 0.364 m/s, 0.84° |
+| Flying trot 0.45 m/s, T = 0.30 s, duty 0.8, 10 s | up, 0.416 m/s, 1.17° | up, 0.415 m/s, 1.48° |
+| Turn 0.3 rad/s, 12 s | up, 0.011 m/s, 0.38° | up, 0.005 m/s, 0.52° |
+| Strafe 0.2 m/s, 4 s | up, 0.154 m/s, 0.73° | up, 0.165 m/s, 0.75° |
 
-| ADMM iterations per tick (dhmpc, every results-table run) | value |
-|---|---|
-| largest speed difference, 8 vs 40 iterations | 0.004 m/s |
-| largest peak-tilt difference | 0.09° |
-| same runs upright | yes |
-| mean solve time, 8 / 40 iterations | 1.09 / 1.76 ms |
+| Margins | speed step, T 0.10 s | speed ramp, T 0.10 s | push, T 0.10 s | speed step, T 0.25 s | speed ramp, T 0.25 s | push, T 0.25 s |
+|---|---|---|---|---|---|---|
+| koopman | 1.25 m/s | 1.25 m/s | 120 N | 1 m/s | 1 m/s | 120 N |
+| analytic | 1.25 m/s | 1.25 m/s | 160 N | 1 m/s | 1.25 m/s | 160 N |
+<!-- /table:swing_closedloop -->
 
-| Stance thigh torque demand | value |
-|---|---|
-| case | trot 0.45 m/s, T = 0.30 s, full duty, 10 s, dhmpc: 0.18 m/s @ 43.74° |
-| peak requested thigh torque over its 23.7 N m limit | 1.53x |
-| ticks with a thigh above its limit | 26% |
-<!-- /table:go1_ablations -->
+- **Open loop, the Koopman model wins where it was fitted and loses where the controller uses it.** On held-out
+  swing motion of the fit's kind (trunk pinned, torque-excited), it predicts the joint angles 3.2 times better than
+  the analytic model at 6 steps (2.0 against 6.5 mrad). On the swing legs of the closed-loop trot and flying trot,
+  the analytic model is 2.5 times better (2.5 to 2.6 against 6.2 to 6.4 mrad). Likely because the fit's data is
+  not walking: there the trunk is pinned and the torques are random excitation.
+- **Closed loop, the analytic model holds the same or higher margins.** Every walking run stays up with either
+  model, with speeds within 0.011 m/s; the analytic model's peak tilt is higher on the flying trot (1.48° against
+  1.17°) and the turn (0.52° against 0.38°). Its margins are the same or better: it holds a 160 N push at both half-periods (the
+  Koopman model, 120 N) and a 1.25 m/s ramp at 0.25 s (Koopman, 1.0 m/s).
+- **So the learned lift is not what makes the controller work.** What the method needs from the swing legs is a
+  linear model in the ADMM's swing agents; the rigid-body model at the home pose serves at least as well as the
+  Koopman fit here. The controller keeps the Koopman model, as the original did; `swing_model.analytic_legs()`
+  gives the other.
 
-- **One frame.** Everything is rotated into world axes, because grasp-map moments are
-  world-frame. The first table above starts the robot at headings from 0 to 180 degrees: standing
-  is the same at every heading, and the trot's peak tilt varies by the spread shown.
-- **Exact subproblems.** Each (foot, step) force subproblem is solved exactly by checking the 19
-  active-set cases of its friction pyramid. During development a clipped closed-form update stalled
-  short of the optimum whenever the normal-force cap bound, while its consensus residual still
-  vanished (not reproduced by the scripts here).
-- **Aggregate update order.** The shared solve is `(QW Nk + rho I) d = QW A + qW`; the reversed
-  product did not converge to the QP solution when stance counts differed across the horizon
-  (development observation, not reproduced here).
-- **Footholds from measured speed.** Strides follow the measured forward speed, with the capture
-  gain at 0.10 (second table above: the LIP value 0.166 on long strides, and no capture on a strafe).
-- **Predicted contact geometry.** Feet due to land are predicted to advance with the command until
-  touchdown; predicting them at the Raibert target, or freezing them, was worse in development (not
-  reproduced here).
-- **Horizon length** and **iterations per tick**: third and fourth tables above.
-- **Warm start by contact pattern.** A step starts from its own old index away from contact switches
-  and from the next old step at them.
-- **Torque-aware force caps.** Not used: capping each foot's normal force by its joint-torque limits
-  starved transient support in development (not reproduced here). The speed ceiling is leg capability
-  (last table above: requested stance-thigh torque at 0.45 m/s and full duty, before clipping).
-- **Operator data.** Swing excitation over periods of 0.15 to 0.8 s and sweeps up to 26 cm.
-- **Leg QPs in float32,** the precision the operators were identified at.
+### Convergence to the joint QP
 
-## Reproducing the results
+<!-- table:convergence -->
+| Ticks (3 each) | Rows active | Warm, 8 iterations (the controller) | Cold, 8 | Cold, 64 | Cold, 256 | Cold, 1024 | Cold, 4096 |
+|---|---|---|---|---|---|---|---|
+| trot 0.3 m/s | 0 | 1.3e-02 | 5.6e-02 | 1.2e-05 | 7.5e-14 | 6.6e-15 | 6.8e-15 |
+| flying trot 0.45 m/s | 0 | 2.0e-02 | 1.3e-01 | 7.2e-04 | 2.0e-10 | 1.4e-14 | 1.6e-14 |
+| turn 0.3 rad/s | 0 | 2.8e-02 | 4.9e-02 | 1.8e-05 | 2.2e-13 | 6.9e-15 | 7.1e-15 |
+| head-on cylinder, rows + steering | 14 | 5.0e-03 | 4.1e-02 | 9.5e-03 | 2.3e-05 | 1.0e-14 | 1.0e-14 |
+| wall, rows | 42 | 6.1e-02 | 9.9e-02 | 4.1e-02 | 1.1e-02 | 2.9e-09 | 5.2e-14 |
 
-From `experiments/`, in this order (the results tables first, alone on the machine, so the timings
-are not disturbed; every script pins BLAS and XLA to one thread, `_repro.py`):
+Each cell: the largest error of the net wrench against the joint QP's optimum (reference_qp.py), relative to its largest entry, over the case's ticks. Warm: from the warm start the controller had; cold: from solve()'s own initialization.
+<!-- /table:convergence -->
 
-```
-python go1_results.py           # the Results table and per-tick timing -> results/go1_results.json
-python go1_sensitivity.py       # the same runs with the operators perturbed by 1e-9 -> results/go1_sensitivity.json
-python scenarios.py             # obstacle scenarios -> results/scenarios/*.npz
-python plot_results.py --out ../docs/figures      # obstacle figures 01-05 and results/scenarios.json
-python convergence.py           # ADMM error against the dense QP -> results/convergence.json
-python bench_solve.py           # layer-1 solve time with obstacles -> results/bench.json
-python go1_stress.py            # -> results/go1_stress.json
-python go1_rough.py             # -> results/go1_rough.json
-python go1_ablations.py         # -> results/go1_ablations.json
-python go1_plot_summary.py      # figures go1_01-04
-python go1_tables.py --update-readme              # this README's tables from results/
-```
+- **The method holds.** Run long enough, the ADMM reaches the joint QP's optimum to round-off (10⁻¹⁴) on every case.
+  The wall, with 42 keep-out rows active, is the slowest: 3·10⁻⁹ after 1024 iterations, 5·10⁻¹⁴ after 4096.
+- **The controller does not run it that long.** With its 8 iterations per tick, the net wrench it applies is 0.5 to
+  6 % (of its largest entry) from that tick's optimum. Each tick's torques are an approximate solution of that tick's
+  QP, and the closed-loop results above are with that approximation.
+- **The warm start helps.** At 8 iterations it beats a cold start on every case, by 1.6 times at the wall
+  (6.1·10⁻² against 9.9·10⁻²) to 8 times at the cylinder (5.0·10⁻³ against 4.1·10⁻²). These are other ticks than
+  the previous version's (the gait clock moved them), where on the trot and the turn the warm start was slightly
+  worse; how much it helps depends on the tick.
 
-The simulation is deterministic: the same code, versions (`requirements-lock.txt`) and CPU
-reproduce the result files exactly, and a fresh operator fit reproduces the operators bit for bit
-(Setup table). On another CPU or with other versions, floating-point results differ slightly. How
-much the Results table moves for an operator change of that size:
+![](docs/figures/04_convergence.png)
 
-<!-- table:go1_sensitivity -->
-| Every results-table run, operators perturbed by a relative 1e-9 | largest change |
-|---|---|
-| speed | 3.1e-05 m/s |
-| peak tilt | 1.1e-01° |
-| yaw reached | 2.1e-01° |
-| runs whose upright outcome changed | none |
-<!-- /table:go1_sensitivity -->
+### Time per tick
 
-Timings depend on the machine.
+<!-- table:timing -->
+| Run | controller | Python reference path | without coupling |
+|---|---|---|---|
+| Trot 0.3 m/s, 4 s | 1.15 ms (1.68) / 0.72 ms | 3.05 ms (5.16) / 1.70 ms | 1.24 ms (1.82) / 0.78 ms |
+| Trot 0.40 m/s, T = 0.30 s, 10 s | 1.42 ms (2.17) / 0.90 ms | 3.02 ms (4.66) / 1.69 ms | 1.29 ms (1.84) / 0.82 ms |
+| Flying trot 0.45 m/s, T = 0.30 s, duty 0.8, 10 s | 1.25 ms (1.80) / 0.79 ms | 2.80 ms (4.20) / 1.58 ms | 1.15 ms (1.73) / 0.73 ms |
+| Turn 0.3 rad/s, 12 s | 1.37 ms (2.29) / 0.88 ms | 2.79 ms (4.23) / 1.57 ms | 1.25 ms (1.78) / 0.80 ms |
+| Cylinder head-on, 0.3 m/s, rows + steering | 1.89 ms (2.65) / 0.97 ms | 2.82 ms (4.12) / 1.16 ms | 2.02 ms (2.66) / 1.05 ms |
+| 8-cylinder wall, rows + steering | 2.23 ms (3.34) / 1.09 ms | 3.36 ms (4.84) / 1.36 ms | 2.34 ms (3.15) / 1.14 ms |
+
+Each cell: the controller's time per tick, mean (p99), and its compiled call's (on the Python path, the ADMM call's). One core, run alone, the configurations interleaved run by run, every program built before the timed runs (JAX compiles during them: 0). CPU: Intel(R) Xeon(R) Processor @ 2.10GHz.
+<!-- /table:timing -->
+
+<!-- table:horizon -->
+| Horizon N (steps of 20 ms) | Controller per tick, mean / p99 | Compiled call, mean | Speed | Peak tilt |
+|---|---|---|---|---|
+| 8 (160 ms) | 1.31 / 1.86 ms | 0.83 ms | 0.246 m/s | 0.73° |
+| 12 (240 ms) | 1.37 / 1.98 ms | 0.90 ms | 0.242 m/s | 0.71° |
+| 16 (320 ms) | 1.56 / 2.24 ms | 1.05 ms | 0.241 m/s | 0.71° |
+| 25 (500 ms) | 1.87 / 3.28 ms | 1.33 ms | 0.241 m/s | 0.70° |
+
+The trot at 0.3 m/s for 4 s (the walking table's), timed as above.
+<!-- /table:horizon -->
+
+- **Per tick**, the controller takes 1.15 to 1.42 ms walking and 1.89 to 2.23 ms with keep-out rows: under half of
+  the 5 ms tick, on one core. Its 99th percentile is 3.3 ms at most (the wall).
+- **The compiled tick** takes 38 to 49 % of the Python reference path's time walking (1.15 to 1.42 ms against 2.79 to
+  3.05 ms), and about two thirds with keep-out rows (1.89 against 2.82 ms, 2.23 against 3.36 ms).
+- **The coupling's cost is within run-to-run variation.** Without it the tick is up to 0.13 ms faster in some runs and
+  up to 0.13 ms slower in others.
+- **Longer horizons cost little.** From N = 8 to N = 25 (500 ms) the tick grows from 1.31 to 1.87 ms; the trot's speed
+  and tilt barely change.
+
+![](docs/figures/05_time_per_tick.png)
+
+### Videos
+
+`results/videos/`, real time, 640 × 360 at 25 frames per second (`experiments/record_video.py`). The trunk's three
+body spheres are drawn in blue when there are obstacles. Each outcome is from the recorded run itself
+(`results/videos/clips.json`), and equals the tables' runs.
+
+<!-- table:videos -->
+| Clip | Run | Outcome |
+|---|---|---|
+| [flying.mp4](results/videos/flying.mp4) | Flying trot 0.45 m/s, T = 0.30 s, duty 0.8, 10 s | up, 0.416 m/s, peak tilt 1.17° |
+| [headon_none.mp4](results/videos/headon_none.mp4) | Cylinder head-on, 0.3 m/s: obstacles not given to the controller | up, 1179 contact ticks, clearance -7.6 cm, peak tilt 0.68° |
+| [headon_rows_steer.mp4](results/videos/headon_rows_steer.mp4) | Cylinder head-on, 0.3 m/s: keep-out rows + steering | up, no contact, clearance +6.5 cm, peak tilt 0.73° |
+| [sphere_rows_steer.mp4](results/videos/sphere_rows_steer.mp4) | Sphere at trunk height: keep-out rows + steering | up, no contact, clearance +6.1 cm, peak tilt 0.73° |
+| [staggered_rows_steer.mp4](results/videos/staggered_rows_steer.mp4) | Three staggered cylinders: keep-out rows + steering | up, no contact, clearance +5.6 cm, peak tilt 0.60° |
+| [trot03.mp4](results/videos/trot03.mp4) | Trot 0.3 m/s, 4 s | up, 0.246 m/s, peak tilt 0.73° |
+| [turn.mp4](results/videos/turn.mp4) | Turn 0.3 rad/s, 12 s | up, 0.011 m/s, turned 206°, peak tilt 0.38° |
+| [wall_rows.mp4](results/videos/wall_rows.mp4) | 8-cylinder wall: keep-out rows only | up, no contact, clearance +4.2 cm, peak tilt 1.17° |
+| [wall_rows_steer.mp4](results/videos/wall_rows_steer.mp4) | 8-cylinder wall: keep-out rows + steering | up, no contact, clearance +6.2 cm, peak tilt 0.80° |
+<!-- /table:videos -->
 
 ## Tests
 
-From the repository root:
+`pytest tests` runs the fast checks (35 tests, about 7 minutes on one core); `pytest tests --runslow` adds the 18
+closed-loop ones (about 3 minutes more). All pass with `requirements-lock.txt`.
 
+| File | What it checks |
+|---|---|
+| `test_subproblems.py` | The agents are exact: the friction-pyramid solve against an interior-point QP solver on 400 random problems, and the swing torque box against its KKT conditions. |
+| `test_joint_qp.py` | The ADMM's fixed point is the joint QP's optimum (`experiments/reference_qp.py`, built independently and solved by qpax). The ticks are captured from closed-loop runs (stand, trot with swing legs, flying trot with flight in the horizon, keep-out rows, a wall tick with a keep-out row binding while two legs swing), plus the same ticks with constraints made binding; each fixture asserts it has the property its name says. Also: the predicted plan is the rollout of the net wrench; a converged state is a fixed point; far obstacles change nothing (which also checks the cached factorization against the built one). |
+| `test_paths.py` | The cached factorization, turned to world axes, is the world frame's at any heading and agent pattern; the cache refuses a weight that is not yaw-invariant; the compiled tick equals the Python reference path in closed loop. |
+| `test_steering.py`, `test_sim_obstacles.py` | The steering rule's choices; obstacles in the simulator. |
+| `test_readme_tables.py` | The README's tables equal the results. |
+| `test_closed_loop.py` (slow) | The original's 18 recorded runs are reproduced to within 10⁻⁹ (with its swing-foot and gait settings); every obstacle course is passed with rows and steering; rows alone hold at the wall; without the keep-out the robot hits the cylinder; at the 0.25 s trot half-period the robot walks a 1.0 m/s command, stepped or ramped, and stays up after a 120 N sideways push. |
+
+## Settings (`KA.CFG`)
+
+| Key | Meaning | Default |
+|---|---|---|
+| `N`, `dt` | horizon steps and their length | 8, 0.020 s |
+| `iters`, `tol` | ADMM iterations per tick; early stop when no part of the iterate moves more than tol (0: never) | 8, 0 |
+| `w_swing` | weight of each swing leg's own cost against the trunk's | 100 |
+| `share` | the swing legs' reaction in the shared sum (0: no coupling) | 1 |
+| `gate`, `tscale` | stance torque rows only when the planned force needs more than gate × limit; their penalty scale | 0.8, 1 |
+| `compiled` | the whole tick as one compiled program (False: the same tick in Python around the ADMM, the reference) | True |
+
+The swing feet and the gait clock are run() arguments: `touchdown` ("ground"), `land` (0.85), `t_adapt` (2),
+`t_dead` (0.1 m/s) and `T_min` (0.08 s), as MATH.md defines them.
+
+## Reproduce
+
+```bash
+python3.13 -m venv venv && venv/bin/pip install -r requirements-lock.txt   # the exact versions used
+venv/bin/python -m pytest tests                                            # add --runslow for the closed-loop tests
+cd experiments && PYTHON=../venv/bin/python ./run_all.sh                   # results, figures, videos, tables: ~17 min
 ```
-pytest tests                    # keep-out against an independent dense QP, steering geometry, obstacle
-                                # geoms, README tables against results/
-pytest tests --runslow          # also: no-obstacle runs bit-identical to the controller before the
-                                # keep-out (taken from git history; skipped without it), and every
-                                # obstacle scenario in MuJoCo
-```
 
-## Model
+`MUJOCO_GL=osmesa` (or `egl`) renders the videos offscreen; ffmpeg encodes them. Watching live: `VIEW=1 MODE=trot
+VX=0.3 python controller/koopman_admm.py`. Timings depend on the CPU, so compare them only within one run of
+`run_all.sh`.
 
-The Go1 model is adapted from the Unitree Go1 (`unitree_go1`) in
-[MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie), released by Unitree
-Robotics under the BSD-3-Clause license kept in `model/LICENSE`. The meshes are unchanged; the
-position servos are replaced by torque motors at the Go1's limits (23.7, 23.7 and 35.55 N m),
-the friction cone is pyramidal instead of elliptic, and default contacts carry tangential
-friction (condim 3).
+## Files
+
+| Path | What it is |
+|---|---|
+| `controller/koopman_admm.py` | The run loop: gait, contacts, references, steering, the tick's inputs; the Koopman legs and their fit |
+| `controller/consensus_admm.py` | The ADMM (`_h_core`), its NumPy entry `solve`, the factorization cache |
+| `controller/compiled_tick.py` | The whole tick as one compiled program |
+| `controller/pyramid.py`, `controller/box_qp.py` | The exact agent updates |
+| `common/torque_sim.py`, `common/leg_kinematics.py` | The Go1 in MuJoCo; leg kinematics |
+| `model/` | The Go1 model (MuJoCo Menagerie, its licence in `model/LICENSE`) |
+| `experiments/harness.py` | What the experiments share: runs, timing, scenarios, pushes |
+| `experiments/*.py` | One script per result (go1_runs, obstacles, go1_stress, go1_rough, limits, swing_model, convergence, timing), the reference QP, figures, tables, videos |
+| `experiments/swing_model.py` | The analytic swing-leg model (`analytic_legs()`), the open-loop prediction and closed-loop comparisons |
+| `results/` | The result files, the videos and `logs/` (each step's output, the console, the boot id of the session) |

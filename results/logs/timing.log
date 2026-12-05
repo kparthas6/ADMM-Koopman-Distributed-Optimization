@@ -1,0 +1,22 @@
+trot03         controller                       | controller 1.149 ms (p99 1.68) | call 0.721 ms | compiles 0
+trot03         Python reference path            | controller 3.053 ms (p99 5.16) | call 1.704 ms | compiles 0
+trot03         without coupling                 | controller 1.243 ms (p99 1.82) | call 0.783 ms | compiles 0
+trot_T030_10s  controller                       | controller 1.424 ms (p99 2.17) | call 0.903 ms | compiles 0
+trot_T030_10s  Python reference path            | controller 3.021 ms (p99 4.66) | call 1.694 ms | compiles 0
+trot_T030_10s  without coupling                 | controller 1.285 ms (p99 1.84) | call 0.817 ms | compiles 0
+flying         controller                       | controller 1.249 ms (p99 1.80) | call 0.792 ms | compiles 0
+flying         Python reference path            | controller 2.801 ms (p99 4.20) | call 1.578 ms | compiles 0
+flying         without coupling                 | controller 1.151 ms (p99 1.73) | call 0.732 ms | compiles 0
+turn           controller                       | controller 1.371 ms (p99 2.29) | call 0.876 ms | compiles 0
+turn           Python reference path            | controller 2.793 ms (p99 4.23) | call 1.573 ms | compiles 0
+turn           without coupling                 | controller 1.254 ms (p99 1.78) | call 0.805 ms | compiles 0
+headon         controller                       | controller 1.887 ms (p99 2.65) | call 0.966 ms | compiles 0
+headon         Python reference path            | controller 2.818 ms (p99 4.12) | call 1.162 ms | compiles 0
+headon         without coupling                 | controller 2.019 ms (p99 2.66) | call 1.046 ms | compiles 0
+wall           controller                       | controller 2.234 ms (p99 3.34) | call 1.092 ms | compiles 0
+wall           Python reference path            | controller 3.362 ms (p99 4.84) | call 1.364 ms | compiles 0
+wall           without coupling                 | controller 2.337 ms (p99 3.15) | call 1.142 ms | compiles 0
+N   8 | controller 1.313 ms | call 0.831 ms | speed 0.246 | compiles 0
+N  12 | controller 1.370 ms | call 0.898 ms | speed 0.242 | compiles 0
+N  16 | controller 1.564 ms | call 1.051 ms | speed 0.241 | compiles 0
+N  25 | controller 1.872 ms | call 1.328 ms | speed 0.241 | compiles 0

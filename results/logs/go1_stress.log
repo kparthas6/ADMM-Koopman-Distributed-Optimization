@@ -1,0 +1,14 @@
+base       seed 0 | UP    8.00 s | tilt max  0.59 deg | walked +1.28 m
+delay5     seed 0 | UP    8.00 s | tilt max  0.64 deg | walked +1.33 m
+delay10    seed 0 | UP    8.00 s | tilt max  1.22 deg | walked +1.10 m
+noise1x    seed 0 | UP    8.00 s | tilt max  0.62 deg | walked +1.26 m
+noise1x    seed 1 | UP    8.00 s | tilt max  0.56 deg | walked +1.29 m
+noise1x    seed 2 | UP    8.00 s | tilt max  0.59 deg | walked +1.29 m
+noise2x    seed 0 | UP    8.00 s | tilt max  0.65 deg | walked +1.28 m
+noise2x    seed 1 | UP    8.00 s | tilt max  0.64 deg | walked +1.28 m
+noise2x    seed 2 | UP    8.00 s | tilt max  0.60 deg | walked +1.27 m
+payload2   seed 0 | UP    8.00 s | tilt max  0.69 deg | walked +1.26 m
+payload4   seed 0 | UP    8.00 s | tilt max  0.81 deg | walked +1.27 m
+friction04 seed 0 | UP    8.00 s | tilt max  0.59 deg | walked +1.28 m
+push80     seed 0 | UP    8.00 s | tilt max  1.63 deg | walked +1.39 m
+push120    seed 0 | UP    8.00 s | tilt max  3.38 deg | walked +1.45 m

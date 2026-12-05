@@ -1,0 +1,6 @@
+held_out     koopman   6 steps: q RMS 2.02e-03 rad, qd RMS 1.02e-01 rad/s
+held_out     analytic  6 steps: q RMS 6.48e-03 rad, qd RMS 3.45e-01 rad/s
+closed_loop  koopman   6 steps: q RMS 6.17e-03 rad, qd RMS 2.61e-01 rad/s
+closed_loop  analytic  6 steps: q RMS 2.51e-03 rad, qd RMS 2.79e-01 rad/s
+closed_loop  koopman   6 steps: q RMS 6.44e-03 rad, qd RMS 3.42e-01 rad/s
+closed_loop  analytic  6 steps: q RMS 2.58e-03 rad, qd RMS 1.32e-01 rad/s

@@ -1,0 +1,15 @@
+trot 0.3 m/s                       tick  150 | warm 8 it: W err 1.45e+00 | cold 4096 it: W err 4.12e-13
+trot 0.3 m/s                       tick  233 | warm 8 it: W err 1.98e+00 | cold 4096 it: W err 1.05e-12
+trot 0.3 m/s                       tick  310 | warm 8 it: W err 1.46e+00 | cold 4096 it: W err 5.68e-13
+flying trot 0.45 m/s               tick  200 | warm 8 it: W err 2.67e+00 | cold 4096 it: W err 9.95e-13
+flying trot 0.45 m/s               tick  270 | warm 8 it: W err 2.00e+00 | cold 4096 it: W err 6.25e-13
+flying trot 0.45 m/s               tick  345 | warm 8 it: W err 2.45e+00 | cold 4096 it: W err 1.93e-12
+turn 0.3 rad/s                     tick  150 | warm 8 it: W err 4.32e-01 | cold 4096 it: W err 9.52e-13
+turn 0.3 rad/s                     tick  233 | warm 8 it: W err 3.28e+00 | cold 4096 it: W err 6.11e-13
+turn 0.3 rad/s                     tick  310 | warm 8 it: W err 3.66e-01 | cold 4096 it: W err 6.82e-13
+head-on cylinder, rows + steering  tick  420 | warm 8 it: W err 5.04e-01 | cold 4096 it: W err 1.06e-12
+head-on cylinder, rows + steering  tick  470 | warm 8 it: W err 6.23e-01 | cold 4096 it: W err 9.52e-13
+head-on cylinder, rows + steering  tick  520 | warm 8 it: W err 6.23e-01 | cold 4096 it: W err 1.25e-12
+wall, rows                         tick  700 | warm 8 it: W err 8.09e+00 | cold 4096 it: W err 2.66e-12
+wall, rows                         tick  800 | warm 8 it: W err 5.66e+00 | cold 4096 it: W err 3.92e-12
+wall, rows                         tick  900 | warm 8 it: W err 3.85e+00 | cold 4096 it: W err 6.39e-12

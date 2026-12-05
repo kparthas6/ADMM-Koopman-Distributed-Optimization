@@ -1,0 +1,638 @@
+{
+ "meta": {
+  "python": "3.13.18",
+  "mujoco": "3.15.0",
+  "jax": "0.11.2",
+  "jaxlib": "0.11.2",
+  "qpax": "0.1.4",
+  "numpy": "2.5.4",
+  "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "threads": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
+  },
+  "script": "limits.py"
+ },
+ "runs": [
+  {
+   "kind": "step",
+   "value": 0.5,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 0.9721854579074504,
+   "speed_last_2s": 0.4385490092899554,
+   "variant": "controller"
+  },
+  {
+   "kind": "step",
+   "value": 0.75,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 1.3171827386507047,
+   "speed_last_2s": 0.664926716419373,
+   "variant": "controller"
+  },
+  {
+   "kind": "step",
+   "value": 1.0,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 1.6326117663664328,
+   "speed_last_2s": 0.8956173076518552,
+   "variant": "controller"
+  },
+  {
+   "kind": "step",
+   "value": 1.25,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 1.704623119134229,
+   "speed_last_2s": 1.0888617255575996,
+   "variant": "controller"
+  },
+  {
+   "kind": "step",
+   "value": 1.5,
+   "gait_T": 0.1,
+   "upright": false,
+   "fell_at": 2.8850000000000002,
+   "tilt_max": 179.68332027300934,
+   "speed_last_2s": null,
+   "variant": "controller"
+  },
+  {
+   "kind": "ramp",
+   "value": 0.5,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 0.3771824511520223,
+   "speed_last_2s": 0.4332640888863318,
+   "variant": "controller"
+  },
+  {
+   "kind": "ramp",
+   "value": 0.75,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 0.4262061687911115,
+   "speed_last_2s": 0.6645671948621292,
+   "variant": "controller"
+  },
+  {
+   "kind": "ramp",
+   "value": 1.0,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 0.6298504274606628,
+   "speed_last_2s": 0.8895256848171931,
+   "variant": "controller"
+  },
+  {
+   "kind": "ramp",
+   "value": 1.25,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 1.2981013556913776,
+   "speed_last_2s": 1.100572740400083,
+   "variant": "controller"
+  },
+  {
+   "kind": "ramp",
+   "value": 1.5,
+   "gait_T": 0.1,
+   "upright": false,
+   "fell_at": 4.045,
+   "tilt_max": 130.22317874728617,
+   "speed_last_2s": null,
+   "variant": "controller"
+  },
+  {
+   "kind": "push",
+   "value": 80,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 3.160607761639918,
+   "speed_last_2s": 0.2536029548707713,
+   "variant": "controller"
+  },
+  {
+   "kind": "push",
+   "value": 120,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 4.776958363440068,
+   "speed_last_2s": 0.25374175698999335,
+   "variant": "controller"
+  },
+  {
+   "kind": "push",
+   "value": 160,
+   "gait_T": 0.1,
+   "upright": false,
+   "fell_at": 3.97,
+   "tilt_max": 112.30686537456113,
+   "speed_last_2s": null,
+   "variant": "controller"
+  },
+  {
+   "kind": "push",
+   "value": 200,
+   "gait_T": 0.1,
+   "upright": false,
+   "fell_at": 3.45,
+   "tilt_max": 121.82360030009815,
+   "speed_last_2s": null,
+   "variant": "controller"
+  },
+  {
+   "kind": "push",
+   "value": 240,
+   "gait_T": 0.1,
+   "upright": false,
+   "fell_at": 3.345,
+   "tilt_max": 171.9243280693146,
+   "speed_last_2s": null,
+   "variant": "controller"
+  },
+  {
+   "kind": "step",
+   "value": 0.5,
+   "gait_T": 0.25,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 0.9503356442003875,
+   "speed_last_2s": 0.464189056685805,
+   "variant": "controller"
+  },
+  {
+   "kind": "step",
+   "value": 0.75,
+   "gait_T": 0.25,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 1.47663184177887,
+   "speed_last_2s": 0.7070101029805093,
+   "variant": "controller"
+  },
+  {
+   "kind": "step",
+   "value": 1.0,
+   "gait_T": 0.25,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 1.8154293101261512,
+   "speed_last_2s": 0.9499232928045291,
+   "variant": "controller"
+  },
+  {
+   "kind": "step",
+   "value": 1.25,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 4.57,
+   "tilt_max": 179.77839354707837,
+   "speed_last_2s": null,
+   "variant": "controller"
+  },
+  {
+   "kind": "step",
+   "value": 1.5,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 2.08,
+   "tilt_max": 172.35490748251323,
+   "speed_last_2s": null,
+   "variant": "controller"
+  },
+  {
+   "kind": "ramp",
+   "value": 0.5,
+   "gait_T": 0.25,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 0.7262337676811196,
+   "speed_last_2s": 0.4616952195618469,
+   "variant": "controller"
+  },
+  {
+   "kind": "ramp",
+   "value": 0.75,
+   "gait_T": 0.25,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 0.8916341789661651,
+   "speed_last_2s": 0.7121450613571276,
+   "variant": "controller"
+  },
+  {
+   "kind": "ramp",
+   "value": 1.0,
+   "gait_T": 0.25,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 1.118851581778209,
+   "speed_last_2s": 0.9478675982123842,
+   "variant": "controller"
+  },
+  {
+   "kind": "ramp",
+   "value": 1.25,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 5.94,
+   "tilt_max": 179.6616207096729,
+   "speed_last_2s": null,
+   "variant": "controller"
+  },
+  {
+   "kind": "ramp",
+   "value": 1.5,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 3.45,
+   "tilt_max": 178.6439906735158,
+   "speed_last_2s": null,
+   "variant": "controller"
+  },
+  {
+   "kind": "push",
+   "value": 80,
+   "gait_T": 0.25,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 2.4851186020182205,
+   "speed_last_2s": 0.2711436719595994,
+   "variant": "controller"
+  },
+  {
+   "kind": "push",
+   "value": 120,
+   "gait_T": 0.25,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 5.733734759970568,
+   "speed_last_2s": 0.27035895126020437,
+   "variant": "controller"
+  },
+  {
+   "kind": "push",
+   "value": 160,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 4.04,
+   "tilt_max": 179.47989649812618,
+   "speed_last_2s": null,
+   "variant": "controller"
+  },
+  {
+   "kind": "push",
+   "value": 200,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 3.56,
+   "tilt_max": 108.5149300233895,
+   "speed_last_2s": null,
+   "variant": "controller"
+  },
+  {
+   "kind": "push",
+   "value": 240,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 3.35,
+   "tilt_max": 179.8232608548567,
+   "speed_last_2s": null,
+   "variant": "controller"
+  },
+  {
+   "kind": "step",
+   "value": 0.5,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 0.9349855986067099,
+   "speed_last_2s": 0.42259363164571884,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "step",
+   "value": 0.75,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 1.3712693425486264,
+   "speed_last_2s": 0.6454739176323298,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "step",
+   "value": 1.0,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 1.7874139620637126,
+   "speed_last_2s": 0.8735274422389655,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "step",
+   "value": 1.25,
+   "gait_T": 0.1,
+   "upright": false,
+   "fell_at": 4.05,
+   "tilt_max": 179.53136920226075,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "step",
+   "value": 1.5,
+   "gait_T": 0.1,
+   "upright": false,
+   "fell_at": 1.97,
+   "tilt_max": 176.04063627556926,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "ramp",
+   "value": 0.5,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 0.5096628853809538,
+   "speed_last_2s": 0.4225936388620999,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "ramp",
+   "value": 0.75,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 0.7233604589550792,
+   "speed_last_2s": 0.6454742657947481,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "ramp",
+   "value": 1.0,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 1.014923177605545,
+   "speed_last_2s": 0.8731741676083966,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "ramp",
+   "value": 1.25,
+   "gait_T": 0.1,
+   "upright": false,
+   "fell_at": 5.155,
+   "tilt_max": 179.50765185863284,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "ramp",
+   "value": 1.5,
+   "gait_T": 0.1,
+   "upright": false,
+   "fell_at": 3.515,
+   "tilt_max": 179.2290624590488,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "push",
+   "value": 80,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 2.6521978774298605,
+   "speed_last_2s": 0.24445350952941247,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "push",
+   "value": 120,
+   "gait_T": 0.1,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 4.681109384157581,
+   "speed_last_2s": 0.24445359840496272,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "push",
+   "value": 160,
+   "gait_T": 0.1,
+   "upright": false,
+   "fell_at": 3.615,
+   "tilt_max": 104.46212236534758,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "push",
+   "value": 200,
+   "gait_T": 0.1,
+   "upright": false,
+   "fell_at": 3.435,
+   "tilt_max": 133.72168391638374,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "push",
+   "value": 240,
+   "gait_T": 0.1,
+   "upright": false,
+   "fell_at": 3.3200000000000003,
+   "tilt_max": 109.42047823793126,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "step",
+   "value": 0.5,
+   "gait_T": 0.25,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 0.905450118009664,
+   "speed_last_2s": 0.4812192556619165,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "step",
+   "value": 0.75,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 2.7800000000000002,
+   "tilt_max": 179.52992994967263,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "step",
+   "value": 1.0,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 1.175,
+   "tilt_max": 179.45684810391106,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "step",
+   "value": 1.25,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 0.91,
+   "tilt_max": 179.09477605786896,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "step",
+   "value": 1.5,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 0.965,
+   "tilt_max": 179.7196355007868,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "ramp",
+   "value": 0.5,
+   "gait_T": 0.25,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 0.7907469606375759,
+   "speed_last_2s": 0.48109338143843616,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "ramp",
+   "value": 0.75,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 4.54,
+   "tilt_max": 179.97157231451337,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "ramp",
+   "value": 1.0,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 2.935,
+   "tilt_max": 136.74611579975442,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "ramp",
+   "value": 1.25,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 2.525,
+   "tilt_max": 179.56994367367068,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "ramp",
+   "value": 1.5,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 2.34,
+   "tilt_max": 175.03526206650676,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "push",
+   "value": 80,
+   "gait_T": 0.25,
+   "upright": true,
+   "fell_at": null,
+   "tilt_max": 2.5955118960917187,
+   "speed_last_2s": 0.27496939165187856,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "push",
+   "value": 120,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 3.61,
+   "tilt_max": 97.07290938417715,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "push",
+   "value": 160,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 3.3850000000000002,
+   "tilt_max": 111.54730994123989,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "push",
+   "value": 200,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 3.33,
+   "tilt_max": 118.83082205361741,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  },
+  {
+   "kind": "push",
+   "value": 240,
+   "gait_T": 0.25,
+   "upright": false,
+   "fell_at": 3.3200000000000003,
+   "tilt_max": 179.19701333554124,
+   "speed_last_2s": null,
+   "variant": "original swing feet and gait timing"
+  }
+ ],
+ "margins": {
+  "controller": {
+   "step T0.1": 1.25,
+   "ramp T0.1": 1.25,
+   "push T0.1": 120,
+   "step T0.25": 1.0,
+   "ramp T0.25": 1.0,
+   "push T0.25": 120
+  },
+  "original swing feet and gait timing": {
+   "step T0.1": 1.0,
+   "ramp T0.1": 1.0,
+   "push T0.1": 120,
+   "step T0.25": 0.5,
+   "ramp T0.25": 0.5,
+   "push T0.25": 80
+  }
+ }
+}

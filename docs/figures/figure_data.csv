@@ -1,0 +1,126 @@
+figure,series,x,value,unit,source
+paths,headon none,end_xy,"0.774,-0.067",m,obstacles.json
+paths,headon rows,end_xy,"1.847,-0.553",m,obstacles.json
+paths,headon rows+steer,end_xy,"2.300,0.516",m,obstacles.json
+paths,fast none,end_xy,"2.678,-0.551",m,obstacles.json
+paths,fast rows,end_xy,"2.658,-0.791",m,obstacles.json
+paths,fast rows+steer,end_xy,"2.783,0.776",m,obstacles.json
+paths,sphere none,end_xy,"0.745,-0.079",m,obstacles.json
+paths,sphere rows,end_xy,"2.015,-0.493",m,obstacles.json
+paths,sphere rows+steer,end_xy,"2.269,0.472",m,obstacles.json
+paths,gap none,end_xy,"2.369,-0.005",m,obstacles.json
+paths,gap rows,end_xy,"2.349,0.170",m,obstacles.json
+paths,gap rows+steer,end_xy,"2.343,0.161",m,obstacles.json
+paths,wall none,end_xy,"0.776,-0.070",m,obstacles.json
+paths,wall rows,end_xy,"0.679,0.002",m,obstacles.json
+paths,wall rows+steer,end_xy,"2.364,1.643",m,obstacles.json
+paths,staggered none,end_xy,"2.974,-0.447",m,obstacles.json
+paths,staggered rows,end_xy,"3.493,-0.507",m,obstacles.json
+paths,staggered rows+steer,end_xy,"3.620,-0.256",m,obstacles.json
+paths,diagonal none,end_xy,"2.121,0.425",m,obstacles.json
+paths,diagonal rows,end_xy,"2.104,0.368",m,obstacles.json
+paths,diagonal rows+steer,end_xy,"1.721,1.042",m,obstacles.json
+clearance,headon none,min,-7.595012893857644,cm,obstacles.json
+clearance,headon rows,min,3.948106434605897,cm,obstacles.json
+clearance,headon rows+steer,min,6.519214543417706,cm,obstacles.json
+clearance,fast none,min,-6.762906743347114,cm,obstacles.json
+clearance,fast rows,min,3.7847809716142935,cm,obstacles.json
+clearance,fast rows+steer,min,3.77272773574599,cm,obstacles.json
+clearance,sphere none,min,-7.251304177631926,cm,obstacles.json
+clearance,sphere rows,min,3.9003674077145805,cm,obstacles.json
+clearance,sphere rows+steer,min,6.052600802620908,cm,obstacles.json
+clearance,gap none,min,2.0161418013396606,cm,obstacles.json
+clearance,gap rows,min,3.8721762440433958,cm,obstacles.json
+clearance,gap rows+steer,min,6.337687847887996,cm,obstacles.json
+clearance,wall none,min,-7.365532793262994,cm,obstacles.json
+clearance,wall rows,min,4.176461925223284,cm,obstacles.json
+clearance,wall rows+steer,min,6.246652146324477,cm,obstacles.json
+clearance,staggered none,min,-6.6683618534897455,cm,obstacles.json
+clearance,staggered rows,min,3.823025572644376,cm,obstacles.json
+clearance,staggered rows+steer,min,5.633551339086032,cm,obstacles.json
+clearance,diagonal none,min,3.178154582737658,cm,obstacles.json
+clearance,diagonal rows,min,8.459068318545985,cm,obstacles.json
+clearance,diagonal rows+steer,min,4.84323542211556,cm,obstacles.json
+internals,headon rows+steer,max rows,21,rows,obstacles.json
+internals,wall rows+steer,max rows,49,rows,obstacles.json
+internals,wall rows,max rows,42,rows,obstacles.json
+convergence,trot 0.3 m/s cold,8 iters,0.05616458619068144,relative,convergence.json
+convergence,flying trot 0.45 m/s cold,8 iters,0.13469652655145833,relative,convergence.json
+convergence,turn 0.3 rad/s cold,8 iters,0.04946458800339177,relative,convergence.json
+convergence,"head-on cylinder, rows + steering cold",8 iters,0.04108840045159456,relative,convergence.json
+convergence,"wall, rows cold",8 iters,0.09886474544647558,relative,convergence.json
+convergence,trot 0.3 m/s warm,8 iters,0.01285618588728529,relative,convergence.json
+convergence,flying trot 0.45 m/s warm,8 iters,0.02009780301513854,relative,convergence.json
+convergence,turn 0.3 rad/s warm,8 iters,0.027910221075270955,relative,convergence.json
+convergence,"head-on cylinder, rows + steering warm",8 iters,0.005010174464708814,relative,convergence.json
+convergence,"wall, rows warm",8 iters,0.060720408067077465,relative,convergence.json
+timing,trot03 controller,controller ms,1.1486668485206621,ms,timing.json
+timing,trot_T030_10s controller,controller ms,1.4237795917133824,ms,timing.json
+timing,flying controller,controller ms,1.2494761748328131,ms,timing.json
+timing,turn controller,controller ms,1.3710536153875836,ms,timing.json
+timing,headon controller,controller ms,1.8874351124219495,ms,timing.json
+timing,wall controller,controller ms,2.233995894074005,ms,timing.json
+timing,trot03 Python reference path,controller ms,3.0528339486534017,ms,timing.json
+timing,trot_T030_10s Python reference path,controller ms,3.0214716513382798,ms,timing.json
+timing,flying Python reference path,controller ms,2.801310623548228,ms,timing.json
+timing,turn Python reference path,controller ms,2.7930816746525617,ms,timing.json
+timing,headon Python reference path,controller ms,2.8178921528985663,ms,timing.json
+timing,wall Python reference path,controller ms,3.3617534661599553,ms,timing.json
+timing,trot03 without coupling,controller ms,1.2427076585370787,ms,timing.json
+timing,trot_T030_10s without coupling,controller ms,1.2851171899980551,ms,timing.json
+timing,flying without coupling,controller ms,1.1506332127389425,ms,timing.json
+timing,turn without coupling,controller ms,1.253973629257207,ms,timing.json
+timing,headon without coupling,controller ms,2.0190704187756743,ms,timing.json
+timing,wall without coupling,controller ms,2.3373602833134646,ms,timing.json
+timing,N 8,"controller ms, mean",1.3128527368469767,ms,timing.json
+timing,N 12,"controller ms, mean",1.3704985494232005,ms,timing.json
+timing,N 16,"controller ms, mean",1.5643716328653638,ms,timing.json
+timing,N 25,"controller ms, mean",1.8721149820282774,ms,timing.json
+timing,N 8,"controller ms, p99",1.86448825998923,ms,timing.json
+timing,N 12,"controller ms, p99",1.9833257998607223,ms,timing.json
+timing,N 16,"controller ms, p99",2.2403457998734666,ms,timing.json
+timing,N 25,"controller ms, p99",3.2832421798411855,ms,timing.json
+runs,stand,speed,0.000213396626699589,m/s,go1_runs.json
+runs,stand,tilt,0.3422374723953996,deg,go1_runs.json
+runs,trot02,speed,0.15851293335125152,m/s,go1_runs.json
+runs,trot02,tilt,0.5940216035224034,deg,go1_runs.json
+runs,trot03,speed,0.24644213183608757,m/s,go1_runs.json
+runs,trot03,tilt,0.7299423557688126,deg,go1_runs.json
+runs,trot_T025,speed,0.26313550976182426,m/s,go1_runs.json
+runs,trot_T025,tilt,0.6197934154795312,deg,go1_runs.json
+runs,trot_T030,speed,0.3134911782657099,m/s,go1_runs.json
+runs,trot_T030,tilt,0.6854855240396126,deg,go1_runs.json
+runs,trot_T030_10s,speed,0.3621731448480773,m/s,go1_runs.json
+runs,trot_T030_10s,tilt,0.8254065454602671,deg,go1_runs.json
+runs,flying,speed,0.41632088945970747,m/s,go1_runs.json
+runs,flying,tilt,1.1661077756953886,deg,go1_runs.json
+runs,turn,speed,0.010854585993145163,m/s,go1_runs.json
+runs,turn,tilt,0.379025767260855,deg,go1_runs.json
+runs,strafe,speed,0.153535472433191,m/s,go1_runs.json
+runs,strafe,tilt,0.7276117886384026,deg,go1_runs.json
+stress,base,tilt,0.5940216035224034,deg,go1_stress.json
+stress,base,walked,1.2821199603059323,m,go1_stress.json
+stress,delay5,tilt,0.6396655488007572,deg,go1_stress.json
+stress,delay5,walked,1.3284850946781224,m,go1_stress.json
+stress,delay10,tilt,1.2191119850274712,deg,go1_stress.json
+stress,delay10,walked,1.1008369624414387,m,go1_stress.json
+stress,noise1x,tilt,0.6202825532130547,deg,go1_stress.json
+stress,noise1x,walked,1.277471065972869,m,go1_stress.json
+stress,noise2x,tilt,0.6510585746779204,deg,go1_stress.json
+stress,noise2x,walked,1.2757339240834364,m,go1_stress.json
+stress,payload2,tilt,0.686328360215138,deg,go1_stress.json
+stress,payload2,walked,1.2560706003659967,m,go1_stress.json
+stress,payload4,tilt,0.8089050852888007,deg,go1_stress.json
+stress,payload4,walked,1.2727595450339164,m,go1_stress.json
+stress,friction04,tilt,0.5940216035224034,deg,go1_stress.json
+stress,friction04,walked,1.2821199603059323,m,go1_stress.json
+stress,push80,tilt,1.6255100970372938,deg,go1_stress.json
+stress,push80,walked,1.3885779157029294,m,go1_stress.json
+stress,push120,tilt,3.381627536567536,deg,go1_stress.json
+stress,push120,walked,1.4487505763114477,m,go1_stress.json
+rough,"1 cm, controller",held,40,of 40,go1_rough.json
+rough,"1 cm, original swing feet and gait timing",held,40,of 40,go1_rough.json
+rough,"2 cm, controller",held,40,of 40,go1_rough.json
+rough,"2 cm, original swing feet and gait timing",held,40,of 40,go1_rough.json
+rough,"3 cm, controller",held,37,of 40,go1_rough.json
+rough,"3 cm, original swing feet and gait timing",held,38,of 40,go1_rough.json

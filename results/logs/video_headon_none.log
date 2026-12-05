@@ -1,0 +1,1 @@
+{"clip": "headon_none.mp4", "run": "headon", "variant": "none", "title": "Cylinder head-on, 0.3 m/s: obstacles not given to the controller", "upright": true, "min_clearance_m": -0.07595012893857644, "contact_ticks": 1179, "max_tilt_deg": 0.6848264529595783, "seconds": 9.0}
